@@ -1,0 +1,40 @@
+name: Language phrase
+description: Add or correct an Igbo, Yoruba, Hausa or Pidgin phrase
+title: "[Lang] "
+labels: ["language", "needs-native-review"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [Igbo, Yoruba, Hausa, Pidgin, Nigerian English]
+    validations: { required: true }
+  - type: input
+    id: dialect
+    attributes:
+      label: Dialect / region (if relevant)
+      placeholder: e.g. Anambra Igbo, Lagos Yoruba, Kano Hausa
+  - type: dropdown
+    id: speaker
+    attributes:
+      label: Your fluency
+      options: [Native speaker, Fluent speaker, Learner]
+    validations: { required: true }
+  - type: textarea
+    id: phrases
+    attributes:
+      label: Phrase(s)
+      description: One per line — with diacritics, plus plain-ASCII variant, literal meaning, and example sentence.
+      placeholder: "gbanye ọkụ / gbanye oku — 'turn on the light' — Gbanye ọkụ n'ime ụlọ."
+    validations: { required: true }
+  - type: input
+    id: intent
+    attributes:
+      label: Intent / action
+      placeholder: e.g. light.on, fan.off, door.open, scene.good_night, greeting
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes:
+      label: Mannerism / usage notes
+      description: When is it said, to whom (elders?), time of day, tone?

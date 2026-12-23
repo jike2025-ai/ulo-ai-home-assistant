@@ -1,10 +1,15 @@
 # Ụlọ AI 🏠🇳🇬
 
+![Status](https://img.shields.io/badge/status-Phase%201.5%20prototype-orange)
+![Languages](https://img.shields.io/badge/languages-Igbo%20%C2%B7%20Yoruba%20%C2%B7%20Hausa%20%C2%B7%20Pidgin-green)
+![Collaborators](https://img.shields.io/badge/collaborators-welcome-blue)
+![License](https://img.shields.io/badge/license-Proprietary%20%C2%A9%20Cybertechx-lightgrey)
+
 **AI home assistant + smart-home bond bridge for Nigerian homes — in Igbo,
 Yoruba, Hausa, Pidgin and Nigerian English.**
 *Ụlọ* means house/home in Igbo. Working name — may change before launch.
 
-> Status: **Phase 1.5 prototype (small-small).** The web app runs, every
+> Status: **Phase 1.5 prototype (small-small) — public, collaborators welcome.** The web app runs, every
 > household member picks their own language, and Ụlọ can be taught phrases
 > and (opt-in) learn routines. Devices are **simulated**; real control
 > arrives with the Ụlọ Bridge hardware. We do not claim otherwise.
@@ -67,6 +72,21 @@ flowchart LR
    culture/mannerism packs (docs/LANGUAGES.md)
 5. **Phase 5:** Alexa Skill + Google Home action, Matter bridge path,
    public launch / app stores — only when Judah says so
+
+## 🤝 Collaborate with us
+This repo is public and **collaborators are welcome** — especially native
+Igbo, Yoruba, Hausa and Pidgin speakers, plus embedded/IoT and app
+developers. Start with [CONTRIBUTING.md](CONTRIBUTING.md) (fork → branch →
+PR; language phrases need native-speaker review) and our
+[Code of Conduct](CODE_OF_CONDUCT.md). Use the issue templates for
+language phrases, bugs and ideas. Trusted regular contributors may be
+invited as collaborators by the owner via **Settings → Collaborators**.
+
+> **Licence note:** Ụlọ AI is currently **proprietary © Cybertechx
+> Engineering Enterprises** (see [LICENSE](LICENSE)) — public for
+> collaboration on this project, not yet open source. Contributors: please
+> read the licence section in CONTRIBUTING.md before submitting. If the
+> owner chooses an open-source licence later, it will be announced here.
 
 ## Docs
 - [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
