@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ụlọ AI app icon — © Cybertechx Engineering Enterprises / Judah Ike">
+  <title>Ụlọ AI — © Cybertechx Engineering Enterprises / Judah Ike. All rights reserved.</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00d8ff"/><stop offset="1" stop-color="#7b3cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#050a1c"/>
+  <path d="M96 252 L256 104 L416 252" fill="none" stroke="url(#g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M140 232 V392 a24 24 0 0 0 24 24 h184 a24 24 0 0 0 24-24 V232" fill="none" stroke="url(#g)" stroke-width="30" stroke-linecap="round"/>
+  <g fill="none" stroke="#ff9a2e" stroke-width="17" stroke-linecap="round">
+    <path d="M196 356 a84 84 0 0 1 120 0"/>
+    <path d="M222 356 a52 52 0 0 1 68 0"/>
+    <path d="M246 356 a24 24 0 0 1 20 0"/>
+  </g>
+</svg>

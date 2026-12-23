@@ -28,7 +28,14 @@ each person (with permission) the way a good house help learns the house.
 
 ## Try it
 
-**▶ Live demo (works on phones): https://jike2025-ai.github.io/ulo-ai-home-assistant/**
+**📱 Simple app (installable PWA): https://jike2025-ai.github.io/ulo-ai-home-assistant/app.html**
+
+Home · Rooms · Camera · Ask Ụlọ — big tiles, language selector on top,
+simulated gate camera with arm/disarm and intruder alert. Add it to your
+home screen; Play Store / App Store builds come later via Capacitor
+(see [Architecture V2](docs/ARCHITECTURE_V2.md)).
+
+**▶ Full demo page: https://jike2025-ai.github.io/ulo-ai-home-assistant/**
 
 Pick Igbo, Yorùbá, Hausa, Pidgin or English and try the commands below. Devices in the demo are simulated; real control comes with the Ụlọ Bridge hardware.
 ```bash
@@ -73,11 +80,17 @@ flowchart LR
 ```
 
 ## Roadmap
-1. **Phase 1–1.5 (this repo):** web prototype, 5-language parser, teach &
+1. **Phase 1–1.5:** web prototype, 5-language parser, teach &
    opt-in routine learning, simulated home
-2. **Phase 2:** Ụlọ Bridge hardware v1 — exact shopping list in
-   docs/HARDWARE_BRIDGE.md (Pi + ESP32 + RF/IR + Zigbee coordinator)
-3. **Phase 3:** mobile app (Android first), accounts, multi-home, alerts
+2. **Phase 2.0 (this repo):** simple installable app UI (PWA) —
+   Home/Rooms/Camera/Ask Ụlọ, simulated camera + alarm; architecture for
+   app + bridge hub + cameras in docs/ARCHITECTURE_V2.md
+3. **Phase 2.1–2.2:** Ụlọ Bridge hardware v1 — exact shopping list in
+   docs/HARDWARE_BRIDGE.md (Pi + ESP32 + RF/IR + Zigbee coordinator);
+   real device control offline, then RTSP/ONVIF camera link with
+   local person detection, snapshot alerts and siren
+4. **Phase 2.3–3:** Capacitor store builds (Android first), accounts,
+   multi-home, push alerts
 4. **Phase 4:** consented speech data per language, fine-tuned ASR/TTS,
    culture/mannerism packs (docs/LANGUAGES.md)
 5. **Phase 5:** Alexa Skill + Google Home action, Matter bridge path,
@@ -100,7 +113,7 @@ invited as collaborators by the owner via **Settings → Collaborators**.
 
 ## Docs
 - [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
-- [Architecture](docs/ARCHITECTURE.md) • [Integrations](docs/INTEGRATIONS.md)
+- [Architecture V2 — app, bridge hub, cameras & alarm](docs/ARCHITECTURE_V2.md) • [Architecture](docs/ARCHITECTURE.md) • [Integrations](docs/INTEGRATIONS.md)
 - [Hardware bridge + shopping list](docs/HARDWARE_BRIDGE.md)
 - [Brand guide](docs/BRAND.md) • [Trademark & brand ownership](TRADEMARK.md)
 

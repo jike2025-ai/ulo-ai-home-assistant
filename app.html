@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ụlọ AI App — Your Home. Your Language.</title>
+<meta name="description" content="Simple Ụlọ AI smart-home app demo in Igbo, Yoruba, Hausa, Pidgin and English. Simulated devices and camera; real control comes with the Ụlọ Bridge.">
+<meta name="theme-color" content="#050a1c">
+<link rel="icon" href="assets/ulo-ai-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/ulo-ai-logo.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Ụlọ AI App — Your Home. Your Language.">
+<meta property="og:description" content="Try the simple Ụlọ AI app: Home, Rooms, Camera and Ask Ụlọ in Igbo, Yoruba, Hausa, Pidgin and English.">
+<meta property="og:image" content="assets/ulo-ai-launch-poster.svg">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="phone">
+  <header class="appbar">
+    <div class="brand">
+      <img src="assets/ulo-ai-logo.svg" alt="Ụlọ AI logo — © Cybertechx Engineering Enterprises / Judah Ike">
+      <div><strong>Ụlọ AI</strong><small id="tagline">Your Home. Your Language.</small></div>
+    </div>
+    <label class="langwrap"><span class="sr">Language</span>
+      <select id="langSelect" aria-label="Choose your language">
+        <option value="igbo">Igbo</option>
+        <option value="yoruba">Yorùbá</option>
+        <option value="hausa">Hausa</option>
+        <option value="pidgin">Pidgin</option>
+        <option value="english" selected>English</option>
+      </select>
+    </label>
+  </header>
+
+  <p class="demo">▶ LIVE DEMO · devices &amp; camera simulated · real control comes with the Ụlọ Bridge</p>
+  <button id="installBtn" class="install" hidden>⬇ Install Ụlọ AI on this phone</button>
+
+  <main>
+    <!-- HOME -->
+    <section class="view active" id="view-home" aria-label="Home">
+      <div class="hello">
+        <div><h1 id="greeting">Welcome home</h1><p id="powerLine">⚡ NEPA dey · Inverter 86%</p></div>
+        <button class="powerchip" id="powerToggle" type="button">NEPA don go</button>
+      </div>
+
+      <button class="security-card" id="securityCard" type="button">
+        <span class="sec-icon" id="secIcon">🛡️</span>
+        <span><strong id="secTitle">Alarm disarmed</strong><small id="secSub">Tap to open Camera &amp; security</small></span>
+        <span class="chev">›</span>
+      </button>
+
+      <h2 id="scenesTitle">Scenes</h2>
+      <div class="scenes" id="sceneRow"></div>
+
+      <h2 id="favTitle">Favourites</h2>
+      <div class="tiles" id="favTiles"></div>
+    </section>
+
+    <!-- ROOMS -->
+    <section class="view" id="view-rooms" aria-label="Rooms">
+      <h1 id="roomsTitle">Rooms</h1>
+      <div id="roomList"></div>
+    </section>
+
+    <!-- CAMERA -->
+    <section class="view" id="view-camera" aria-label="Camera and security">
+      <h1 id="cameraTitle">Camera</h1>
+      <div class="feed" id="feed">
+        <div class="feed-scene" aria-hidden="true">
+          <div class="moon"></div><div class="house"></div><div class="gate"></div>
+          <div class="person" id="person">🚶🏿</div>
+        </div>
+        <div class="feed-top"><span class="rec">● REC</span><span>Gate Camera · simulated</span><span id="feedClock"></span></div>
+        <div class="motion-box" id="motionBox" hidden>PERSON</div>
+        <div class="feed-bottom" id="feedStatus">Monitoring… no motion</div>
+      </div>
+
+      <div class="alert" id="alertBox" hidden role="alert">
+        <strong id="alertTitle">🚨 Intruder alert</strong>
+        <p id="alertText">Person detected at the gate while alarm is armed.</p>
+        <div class="row">
+          <button type="button" id="ackBtn">I don see am</button>
+          <button type="button" id="falseBtn">Not an intruder</button>
+        </div>
+      </div>
+
+      <h2 id="alarmTitle">Alarm</h2>
+      <div class="segmented" role="group" aria-label="Alarm mode">
+        <button type="button" data-arm="disarmed">Disarmed</button>
+        <button type="button" data-arm="home">Armed · Home</button>
+        <button type="button" data-arm="away">Armed · Away</button>
+      </div>
+      <p class="hint" id="alarmHint">Armed Home watches gate/compound at night. Armed Away watches everywhere.</p>
+
+      <h2>Try the security demo</h2>
+      <div class="row big">
+        <button type="button" id="motionBtn">Simulate motion</button>
+        <button type="button" id="intruderBtn" class="danger">Simulate intruder</button>
+      </div>
+
+      <h2>Events</h2>
+      <ul class="events" id="eventList"></ul>
+      <p class="hint">Real version: Ụlọ Bridge links your existing CCTV/NVR by RTSP/ONVIF,
+      confirms a person locally, sends a snapshot alert and can sound a siren.
+      See <a href="docs/ARCHITECTURE_V2.md">Architecture V2</a>.</p>
+    </section>
+
+    <!-- ASK -->
+    <section class="view" id="view-ask" aria-label="Ask Ụlọ">
+      <h1 id="askTitle">Ask Ụlọ</h1>
+      <div class="orb" id="orb" aria-hidden="true">🎙️</div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chips" id="exampleChips"></div>
+      <form id="cmdForm">
+        <input id="cmdInput" autocomplete="off" placeholder="Try: gbanye ọkụ">
+        <button type="button" id="micBtn" aria-label="Voice input">🎤</button>
+        <button type="submit" id="sendBtn">Send</button>
+      </form>
+      <p class="hint" id="askHint">Talk to Ụlọ in your language. In the real home, this brain lives in the Ụlọ Bridge.</p>
+    </section>
+  </main>
+
+  <nav class="bottomnav" aria-label="Main">
+    <button type="button" data-view="home" class="active"><span>🏠</span><small>Home</small></button>
+    <button type="button" data-view="rooms"><span>🚪</span><small>Rooms</small></button>
+    <button type="button" data-view="camera"><span>📷</span><small>Camera</small><em id="camBadge" hidden>!</em></button>
+    <button type="button" data-view="ask"><span>🎙️</span><small>Ask Ụlọ</small></button>
+  </nav>
+</div>
+<script src="assets/js/parser.js"></script>
+<script src="assets/js/simple-app.js"></script>
+</body>
+</html>

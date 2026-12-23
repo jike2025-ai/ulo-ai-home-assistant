@@ -22,6 +22,10 @@ const cases=[
  ['how much prepaid remain?','energy_status',null,'pidgin'],
  ['turn on the light','turn_on','light','english'],['good evening','greeting',null,'english'],
  ['good night','scene',null,'english'],
+ // Security / camera
+ ['arm alarm','arm_alarm','alarm','english'],['gbanye alarm','arm_alarm','alarm','igbo'],
+ ['disarm alarm','disarm_alarm','alarm','english'],['kashe alarm','disarm_alarm','alarm','hausa'],
+ ['who dey gate','camera_status','camera','pidgin'],['check camera','camera_status','camera','english'],
 ];
 for(const [q,i,d,lang] of cases){const p=parseCommand(q);
   assert.strictEqual(p.intent,i,q+' intent got '+p.intent);

@@ -80,6 +80,13 @@
       return out('scene', has(text,['alotam','m lotala'])?'igbo':has(text,['mo ti de ile'])?'yoruba':has(text,['na dawo gida'])?'hausa':'pidgin',{scene:'welcome-home'});
     if (has(text,['gen mode','generator mode','start generator','gbanye generator','gbanye gen','tan janareto','kunna janareto']))
       return out('scene','mixed',{scene:'generator'});
+    // Security: arm/disarm alarm, camera check (auth is enforced by the app/bridge, never voice alone)
+    if (has(text,['disarm alarm','disarm','off alarm','turn off alarm','gbanyuo alarm','pa alarm','kashe alarm','alarm off']))
+      return out('disarm_alarm', has(text,['gbanyuo'])?'igbo':has(text,['pa alarm'])?'yoruba':has(text,['kashe'])?'hausa':'english',{device:'alarm'});
+    if (has(text,['arm alarm','arm the alarm','on alarm','turn on alarm','gbanye alarm','tan alarm','kunna alarm','alarm on','secure the house','lock down']))
+      return out('arm_alarm', has(text,['gbanye'])?'igbo':has(text,['tan alarm'])?'yoruba':has(text,['kunna'])?'hausa':'english',{device:'alarm'});
+    if (has(text,['show camera','check camera','camera dey show','wetin camera see','who dey gate','who is at the gate','any intruder','intruder alert']))
+      return out('camera_status', has(text,['wetin','dey'])?'pidgin':'english',{device:'camera'});
     if (has(text,['how much light','prepaid','meter balance','inverter battery','battery level','fuel level','how much fuel','kedu ka oku di','elo ni ina ku','nawa ne wuta','how much prepaid remain']))
       return out('energy_status', has(text,['kedu'])?'igbo':has(text,['elo'])?'yoruba':has(text,['nawa'])?'hausa':has(text,['remain'])?'pidgin':'english');
     // Open/close: Igbo mepee/mechie • Yoruba ṣí/tì ìlẹ̀kùn • Hausa bude/rufe kofa
