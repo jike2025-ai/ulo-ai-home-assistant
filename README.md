@@ -27,6 +27,10 @@ don't know NEPA, inverter changeover, generator fuel or prepaid meter.
 each person (with permission) the way a good house help learns the house.
 
 ## Try it
+
+**▶ Live demo (works on phones): https://jike2025-ai.github.io/ulo-ai-home-assistant/**
+
+Pick Igbo, Yorùbá, Hausa, Pidgin or English and try the commands below. Devices in the demo are simulated; real control comes with the Ụlọ Bridge hardware.
 ```bash
 cd ulo-ai-home-assistant
 python3 -m http.server 8000   # then open http://localhost:8000
