@@ -1,17 +1,44 @@
 {
-  "version": "0.1-seed",
-  "note": "Seed intent dataset. Expand only with consented speaker recordings; see docs/IGBO_LANGUAGE.md",
+  "version": "0.2-seed-phase1.5",
+  "note": "Seed intent dataset, 5 languages. Expand only with consented speaker data; see docs/LANGUAGES.md and docs/LEARNING_AND_PRIVACY.md",
+  "languages": {
+    "igbo": {
+      "speech": "ig-NG"
+    },
+    "yoruba": {
+      "speech": "yo-NG"
+    },
+    "hausa": {
+      "speech": "ha-NG"
+    },
+    "pidgin": {
+      "speech": "en-NG"
+    },
+    "english": {
+      "speech": "en-NG",
+      "variant": "Nigerian English"
+    }
+  },
   "intents": [
     {
       "intent": "turn_on",
       "igbo": [
         "gbanye ọkụ",
-        "gbanye fan",
-        "gbanye igbe onyonyo"
+        "gbanye fan"
+      ],
+      "yoruba": [
+        "tan ìmọ́lẹ̀",
+        "tan ina"
+      ],
+      "hausa": [
+        "kunna haske",
+        "kunna wuta",
+        "kunna fitila"
       ],
       "pidgin": [
         "put on light",
-        "on am"
+        "on am",
+        "abeg on fan"
       ],
       "english": [
         "turn on the light"
@@ -23,9 +50,18 @@
         "gbanyụọ ọkụ",
         "gbanyụọ fan"
       ],
+      "yoruba": [
+        "pa ìmọ́lẹ̀",
+        "pa ina"
+      ],
+      "hausa": [
+        "kashe haske",
+        "kashe fan"
+      ],
       "pidgin": [
         "off am",
-        "quench light"
+        "quench light",
+        "abeg off am"
       ],
       "english": [
         "turn off the fan"
@@ -36,8 +72,15 @@
       "igbo": [
         "mepee ụzọ"
       ],
+      "yoruba": [
+        "ṣí ìlẹ̀kùn"
+      ],
+      "hausa": [
+        "bude kofa"
+      ],
       "pidgin": [
-        "open gate"
+        "open gate",
+        "open am"
       ],
       "english": [
         "open the door"
@@ -48,8 +91,16 @@
       "igbo": [
         "mechie ụzọ"
       ],
+      "yoruba": [
+        "tì ìlẹ̀kùn"
+      ],
+      "hausa": [
+        "rufe kofa",
+        "kulle kofa"
+      ],
       "pidgin": [
-        "lock gate"
+        "lock gate",
+        "lock am"
       ],
       "english": [
         "lock the door"
@@ -60,21 +111,64 @@
       "igbo": [
         "kedu ka ị mere",
         "nnọọ",
-        "ụra ọma",
-        "daalụ"
+        "daalụ",
+        "ụtụtụ ọma",
+        "mgbede ọma"
+      ],
+      "yoruba": [
+        "báwo ni",
+        "ẹ káàbọ̀",
+        "ẹ kú alẹ́",
+        "ẹ kú àárọ̀",
+        "ẹ ṣé"
+      ],
+      "hausa": [
+        "sannu",
+        "barka da zuwa",
+        "barka da dare",
+        "barka da safiya",
+        "na gode",
+        "yaya kake"
       ],
       "pidgin": [
         "how far",
-        "how body"
+        "how body",
+        "wetin dey"
       ],
       "english": [
-        "good evening"
+        "good evening",
+        "welcome home"
+      ]
+    },
+    {
+      "intent": "scene:good-night",
+      "igbo": [
+        "ụra ọma"
+      ],
+      "yoruba": [
+        "o dáàrọ̀",
+        "ká sùn re"
+      ],
+      "hausa": [
+        "sai da safe"
+      ],
+      "pidgin": [
+        "i wan sleep"
+      ],
+      "english": [
+        "good night"
       ]
     },
     {
       "intent": "scene:nepa-don-go",
       "igbo": [
         "ọkụ agaa"
+      ],
+      "yoruba": [
+        "ina ti lọ"
+      ],
+      "hausa": [
+        "wuta ta tafi"
       ],
       "pidgin": [
         "NEPA don go",
@@ -85,9 +179,53 @@
       ]
     },
     {
+      "intent": "scene:nepa-don-come",
+      "igbo": [
+        "NEPA abịa"
+      ],
+      "yoruba": [
+        "ina ti dé"
+      ],
+      "hausa": [
+        "wuta ta dawo"
+      ],
+      "pidgin": [
+        "NEPA don come",
+        "light don come"
+      ],
+      "english": [
+        "power is back"
+      ]
+    },
+    {
+      "intent": "scene:welcome-home",
+      "igbo": [
+        "alọtam",
+        "m lọtala"
+      ],
+      "yoruba": [
+        "mo ti dé ilé"
+      ],
+      "hausa": [
+        "na dawo gida"
+      ],
+      "pidgin": [
+        "i don reach house"
+      ],
+      "english": [
+        "welcome home"
+      ]
+    },
+    {
       "intent": "energy_status",
       "igbo": [
         "kedu ka ọkụ dị"
+      ],
+      "yoruba": [
+        "elo ni ina ku"
+      ],
+      "hausa": [
+        "nawa ne wuta"
       ],
       "pidgin": [
         "how much prepaid remain"

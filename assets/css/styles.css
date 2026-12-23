@@ -27,3 +27,12 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1.05;margin:8px 0}h1 span{backgrou
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 #log{color:var(--muted)}footer{padding:24px 5vw;color:var(--muted);text-align:center}
 section{margin:30px 0}h2 small{color:var(--muted);font-weight:400}
+.langbar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.langbar button.active{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#04101c;font-weight:700;border-color:transparent}
+.profile{display:block;color:var(--muted);font-size:14px}.profile input{display:block;width:100%;margin-top:6px}
+#teachForm{display:flex;flex-direction:column;gap:10px}
+select{background:#070d1f;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:12px 16px}
+.toggle{display:flex;gap:10px;align-items:center;margin:14px 0;cursor:pointer}
+.toggle input{flex:0 0 auto;width:20px;height:20px;accent-color:var(--cyan)}
+#learnedList{color:var(--muted);line-height:2}
+.routine{border:1px solid var(--amber);border-radius:14px;padding:14px;margin:12px 0}

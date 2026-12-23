@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ig">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ụlọ AI — Nigerian AI Home Assistant</title>
-<meta name="description" content="Igbo-first AI home assistant and smart-home bond bridge, built for Nigerian homes.">
+<meta name="description" content="AI home assistant for Nigerian homes in Igbo, Yoruba, Hausa, Pidgin and English, with a smart-home bond bridge.">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -15,25 +15,78 @@
 <main>
   <section class="hero">
     <div>
-      <p class="eyebrow">Nnọọ n’ụlọ gị — welcome home</p>
-      <h1>Speak Igbo. Speak Pidgin.<br><span>Your house go understand.</span></h1>
-      <p class="sub">Ụlọ AI is an Igbo-first home assistant and bond bridge for Nigerian homes — lights, fan, TV, gate, generator and inverter, controlled by voice in the language you actually talk at home.</p>
+      <p class="eyebrow" id="eyebrow">Nnọọ n’ụlọ gị — welcome home</p>
+      <h1 id="heroTitle">Speak Igbo.<br><span>Ụlọ gị ga-aghọta.</span></h1>
+      <p class="sub">Ụlọ AI is a home assistant and bond bridge for Nigerian homes — in
+      <strong>Igbo, Yorùbá, Hausa, Pidgin and Nigerian English</strong>. Every person in the
+      house picks the language they talk to Ụlọ in. Lights, fan, TV, gate, generator and
+      inverter, in the language you actually use at home.</p>
+      <div class="langbar" role="group" aria-label="Choose your language">
+        <button data-lang="igbo">Igbo</button>
+        <button data-lang="yoruba">Yorùbá</button>
+        <button data-lang="hausa">Hausa</button>
+        <button data-lang="pidgin">Pidgin</button>
+        <button data-lang="english">English</button>
+      </div>
+      <label class="profile">Your name (so Ụlọ knows who is talking)
+        <input id="profileName" placeholder="e.g. Judah / Mama / Adebayo / Fatima" autocomplete="off">
+      </label>
       <div class="chips" id="exampleChips"></div>
     </div>
     <div class="assistant card">
       <div class="orb" id="orb">🎙️</div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <form id="cmdForm">
-        <input id="cmdInput" placeholder="Try: gbanye ọkụ • NEPA don go • mepee ụzọ • kedu ka ị mere" autocomplete="off">
+        <input id="cmdInput" placeholder="Try: gbanye ọkụ" autocomplete="off">
         <button type="button" id="micBtn" title="Voice input (where browser supports it)">🎤</button>
         <button type="submit">Send</button>
       </form>
-      <small class="note">Prototype: devices are simulated. Real control comes with the Ụlọ Bridge hardware (see docs/HARDWARE_BRIDGE.md).</small>
+      <small class="note">Prototype: devices are simulated. Real control comes with the Ụlọ Bridge hardware (docs/HARDWARE_BRIDGE.md).</small>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>🧠 Teach Ụlọ — language &amp; mannerisms</h2>
+      <p>Every house talks differently. Teach Ụlọ your own phrase and what it should do —
+      “oya na” for movie night, “mama don sleep” for good night, anything.</p>
+      <form id="teachForm">
+        <input id="teachPhrase" placeholder="Your phrase, e.g. oya na" autocomplete="off" required>
+        <select id="teachAction">
+          <option value="turn_on:light">Turn ON parlour light</option>
+          <option value="turn_off:light">Turn OFF parlour light</option>
+          <option value="turn_on:fan">Turn ON fan</option>
+          <option value="turn_off:fan">Turn OFF fan</option>
+          <option value="turn_on:tv">Turn ON TV</option>
+          <option value="turn_off:tv">Turn OFF TV</option>
+          <option value="open:door">Open gate / door</option>
+          <option value="close:door">Close / lock gate</option>
+          <option value="scene:welcome-home">Scene: Welcome home</option>
+          <option value="scene:movie-night">Scene: Movie night</option>
+          <option value="scene:good-night">Scene: Good night</option>
+          <option value="scene:nepa-don-go">Scene: NEPA don go (inverter)</option>
+          <option value="scene:generator">Scene: Generator mode</option>
+        </select>
+        <button type="submit">Teach Ụlọ</button>
+      </form>
+      <ul id="learnedList"></ul>
+    </div>
+    <div class="card">
+      <h2>🔐 Learning &amp; privacy — your choice</h2>
+      <p>Ụlọ can learn from your chats and daily activity — what you usually do, and when —
+      so it understands you like a personal assistant. <strong>Only if you switch it on.</strong>
+      Learning stays <strong>on this device</strong>; nothing is uploaded, nobody is secretly
+      recorded, and you can switch it off or wipe everything anytime.</p>
+      <label class="toggle"><input type="checkbox" id="learningToggle">
+        Let Ụlọ learn from my activity (opt-in, local only)</label>
+      <div id="routineBox"></div>
+      <button id="clearDataBtn">🗑️ Forget everything (clear learned data)</button>
+      <small class="note">See docs/LEARNING_AND_PRIVACY.md for how mannerism/culture
+      learning and consented speech data collection will work.</small>
     </div>
   </section>
 
   <section><h2>🏠 Rooms &amp; devices <small>(simulated)</small></h2><div class="grid" id="deviceGrid"></div></section>
-
   <section><h2>🎬 Scenes for Naija life</h2><div class="grid scenes" id="sceneGrid"></div></section>
 
   <section class="two">
@@ -59,9 +112,10 @@
     <div class="grid integrations" id="integrationGrid"></div>
   </section>
 
-  <section class="card"><h2>📜 Activity</h2><ul id="log"></ul></section>
+  <section class="card"><h2>📜 Activity <small>(only stored when learning is ON)</small></h2><ul id="log"></ul></section>
 </main>
-<footer>© 2026 Cybertechx Engineering Enterprises • Ụlọ AI is a working prototype — no real devices are controlled yet. Privacy: voice stays on-device in this demo; nothing is uploaded.</footer>
+<footer>© 2026 Cybertechx Engineering Enterprises • Ụlọ AI prototype — no real devices controlled yet.
+Privacy: learning is opt-in and local-first; voice stays on-device in this demo.</footer>
 <script src="assets/js/parser.js"></script>
 <script src="assets/js/app.js"></script>
 </body></html>
