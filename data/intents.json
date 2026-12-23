@@ -1,0 +1,100 @@
+{
+  "version": "0.1-seed",
+  "note": "Seed intent dataset. Expand only with consented speaker recordings; see docs/IGBO_LANGUAGE.md",
+  "intents": [
+    {
+      "intent": "turn_on",
+      "igbo": [
+        "gbanye ọkụ",
+        "gbanye fan",
+        "gbanye igbe onyonyo"
+      ],
+      "pidgin": [
+        "put on light",
+        "on am"
+      ],
+      "english": [
+        "turn on the light"
+      ]
+    },
+    {
+      "intent": "turn_off",
+      "igbo": [
+        "gbanyụọ ọkụ",
+        "gbanyụọ fan"
+      ],
+      "pidgin": [
+        "off am",
+        "quench light"
+      ],
+      "english": [
+        "turn off the fan"
+      ]
+    },
+    {
+      "intent": "open",
+      "igbo": [
+        "mepee ụzọ"
+      ],
+      "pidgin": [
+        "open gate"
+      ],
+      "english": [
+        "open the door"
+      ]
+    },
+    {
+      "intent": "close",
+      "igbo": [
+        "mechie ụzọ"
+      ],
+      "pidgin": [
+        "lock gate"
+      ],
+      "english": [
+        "lock the door"
+      ]
+    },
+    {
+      "intent": "greeting",
+      "igbo": [
+        "kedu ka ị mere",
+        "nnọọ",
+        "ụra ọma",
+        "daalụ"
+      ],
+      "pidgin": [
+        "how far",
+        "how body"
+      ],
+      "english": [
+        "good evening"
+      ]
+    },
+    {
+      "intent": "scene:nepa-don-go",
+      "igbo": [
+        "ọkụ agaa"
+      ],
+      "pidgin": [
+        "NEPA don go",
+        "light don go"
+      ],
+      "english": [
+        "power is out, inverter mode"
+      ]
+    },
+    {
+      "intent": "energy_status",
+      "igbo": [
+        "kedu ka ọkụ dị"
+      ],
+      "pidgin": [
+        "how much prepaid remain"
+      ],
+      "english": [
+        "inverter battery level"
+      ]
+    }
+  ]
+}

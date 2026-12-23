@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ụlọ AI — Nigerian AI Home Assistant</title>
+<meta name="description" content="Igbo-first AI home assistant and smart-home bond bridge, built for Nigerian homes.">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">Ụ</span><div><strong>Ụlọ AI</strong><small>Nigerian AI Home Assistant • Cybertechx</small></div></div>
+  <div class="pill" id="powerPill">⚡ NEPA dey • Inverter 86%</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Nnọọ n’ụlọ gị — welcome home</p>
+      <h1>Speak Igbo. Speak Pidgin.<br><span>Your house go understand.</span></h1>
+      <p class="sub">Ụlọ AI is an Igbo-first home assistant and bond bridge for Nigerian homes — lights, fan, TV, gate, generator and inverter, controlled by voice in the language you actually talk at home.</p>
+      <div class="chips" id="exampleChips"></div>
+    </div>
+    <div class="assistant card">
+      <div class="orb" id="orb">🎙️</div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <form id="cmdForm">
+        <input id="cmdInput" placeholder="Try: gbanye ọkụ • NEPA don go • mepee ụzọ • kedu ka ị mere" autocomplete="off">
+        <button type="button" id="micBtn" title="Voice input (where browser supports it)">🎤</button>
+        <button type="submit">Send</button>
+      </form>
+      <small class="note">Prototype: devices are simulated. Real control comes with the Ụlọ Bridge hardware (see docs/HARDWARE_BRIDGE.md).</small>
+    </div>
+  </section>
+
+  <section><h2>🏠 Rooms &amp; devices <small>(simulated)</small></h2><div class="grid" id="deviceGrid"></div></section>
+
+  <section><h2>🎬 Scenes for Naija life</h2><div class="grid scenes" id="sceneGrid"></div></section>
+
+  <section class="two">
+    <div class="card">
+      <h2>🔋 Energy — NEPA / inverter / generator</h2>
+      <div id="energyPanel"></div>
+      <div class="row">
+        <button data-power="nepa">NEPA don come</button>
+        <button data-power="inverter">NEPA don go → inverter</button>
+        <button data-power="generator">Start generator</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🌉 Ụlọ Bond Bridge</h2>
+      <p>One bridge to clone and control the remotes and sensors already in Nigerian homes.</p>
+      <div class="protocols" id="protocolGrid"></div>
+      <button id="learnBtn">＋ Learn / clone a remote (simulated)</button>
+      <p class="note" id="learnStatus">Point your RF/IR remote at the bridge and press a button…</p>
+    </div>
+  </section>
+
+  <section><h2>🔌 Works with your ecosystem <small>(integration architecture)</small></h2>
+    <div class="grid integrations" id="integrationGrid"></div>
+  </section>
+
+  <section class="card"><h2>📜 Activity</h2><ul id="log"></ul></section>
+</main>
+<footer>© 2026 Cybertechx Engineering Enterprises • Ụlọ AI is a working prototype — no real devices are controlled yet. Privacy: voice stays on-device in this demo; nothing is uploaded.</footer>
+<script src="assets/js/parser.js"></script>
+<script src="assets/js/app.js"></script>
+</body></html>
