@@ -1,4 +1,10 @@
-# Ụlọ AI 🏠🇳🇬
+<p align="center">
+  <img src="assets/ulo-ai-logo.svg" alt="Ụlọ AI logo — © Cybertechx Engineering Enterprises / Judah Ike. All rights reserved." width="300">
+</p>
+
+<h1 align="center">Ụlọ AI 🏠🇳🇬</h1>
+
+<p align="center"><em>Deep navy · cyan → violet · warm amber voice-wave · African geometric texture — see <a href="docs/BRAND.md">Brand Guide</a></em></p>
 
 ![Status](https://img.shields.io/badge/status-Phase%201.5%20prototype-orange)
 ![Languages](https://img.shields.io/badge/languages-Igbo%20%C2%B7%20Yoruba%20%C2%B7%20Hausa%20%C2%B7%20Pidgin-green)
@@ -92,5 +98,17 @@ invited as collaborators by the owner via **Settings → Collaborators**.
 - [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
 - [Architecture](docs/ARCHITECTURE.md) • [Integrations](docs/INTEGRATIONS.md)
 - [Hardware bridge + shopping list](docs/HARDWARE_BRIDGE.md)
+- [Brand guide](docs/BRAND.md) • [Trademark & brand ownership](TRADEMARK.md)
 
-© 2026 Cybertechx Engineering Enterprises. All rights reserved.
+<p align="center">
+  <img src="assets/ulo-ai-launch-poster.svg" alt="Ụlọ AI launch poster — © Cybertechx Engineering Enterprises / Judah Ike. All rights reserved." width="560">
+</p>
+
+> **Brand ownership:** The Ụlọ AI name, logo and brand assets are
+> **© 2026 Cybertechx Engineering Enterprises / Judah Ike — all rights
+> reserved.** Nobody may use, copy or redistribute the logo/brand except
+> the owner (or with the owner's prior written permission). See
+> [TRADEMARK.md](TRADEMARK.md) and [docs/BRAND.md](docs/BRAND.md).
+> Trademark registration has not yet been filed — do not use ®.
+
+© 2026 Cybertechx Engineering Enterprises / Judah Ike. All rights reserved.
