@@ -79,22 +79,30 @@ flowchart LR
   CORE --> ENERGY[NEPA / inverter /<br/>generator / prepaid]
 ```
 
-## Roadmap
-1. **Phase 1–1.5:** web prototype, 5-language parser, teach &
-   opt-in routine learning, simulated home
-2. **Phase 2.0 (this repo):** simple installable app UI (PWA) —
-   Home/Rooms/Camera/Ask Ụlọ, simulated camera + alarm; architecture for
-   app + bridge hub + cameras in docs/ARCHITECTURE_V2.md
-3. **Phase 2.1–2.2:** Ụlọ Bridge hardware v1 — exact shopping list in
-   docs/HARDWARE_BRIDGE.md (Pi + ESP32 + RF/IR + Zigbee coordinator);
-   real device control offline, then RTSP/ONVIF camera link with
-   local person detection, snapshot alerts and siren
-4. **Phase 2.3–3:** Capacitor store builds (Android first), accounts,
-   multi-home, push alerts
-4. **Phase 4:** consented speech data per language, fine-tuned ASR/TTS,
-   culture/mannerism packs (docs/LANGUAGES.md)
-5. **Phase 5:** Alexa Skill + Google Home action, Matter bridge path,
-   public launch / app stores — only when Judah says so
+## Roadmap to MVP
+**Full plan: [docs/MVP_ROADMAP.md](docs/MVP_ROADMAP.md)** — every phase,
+who does what, cost buckets, and the exact “done when” criteria.
+
+Ụlọ AI will be a **real downloadable phone app (Google Play + Apple App
+Store)**, not only a web interface; the web demo/PWA is our testing
+ground. Open source is a possible later decision after MVP — for now the
+project is proprietary © Cybertechx (public for collaborators).
+
+1. **Phase 1 ✅:** web prototype, simulated home
+2. **Phase 1.5 ✅:** Igbo/Yoruba/Hausa/Pidgin/English per person,
+   teach-a-phrase, opt-in learning, brand protected
+3. **Phase 2.0 ✅:** simple app UI (Home/Rooms/Camera/Ask Ụlọ),
+   simulated camera + alarm, Architecture V2
+4. **Phase 2.1 ⏭️ next:** Ụlọ Bridge hardware v1 (Pi + ESP32, RF/IR
+   learn/clone, MQTT) — real fan/TV/AC control; shopping list in
+   docs/HARDWARE_BRIDGE.md
+5. **Phase 2.2:** Zigbee real devices, RTSP/ONVIF camera link,
+   person/intruder snapshot alerts, NEPA/inverter awareness
+6. **Phase 2.3:** Capacitor Play/App Store beta, accounts, secure
+   remote access, Awka pilot homes
+7. **Phase 3.0 🎯 MVP launch:** Bridge + store app + 5-language core
+   commands + camera alerts, pilot-proven — see the MVP checklist in
+   docs/MVP_ROADMAP.md
 
 ## 🤝 Collaborate with us
 This repo is public and **collaborators are welcome** — especially native
@@ -114,6 +122,7 @@ invited as collaborators by the owner via **Settings → Collaborators**.
 ## Docs
 - [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
 - [Architecture V2 — app, bridge hub, cameras & alarm](docs/ARCHITECTURE_V2.md) • [Architecture](docs/ARCHITECTURE.md) • [Integrations](docs/INTEGRATIONS.md)
+- [MVP Roadmap — phases to a real Play/App Store product](docs/MVP_ROADMAP.md)
 - [Hardware bridge + shopping list](docs/HARDWARE_BRIDGE.md)
 - [Brand guide](docs/BRAND.md) • [Trademark & brand ownership](TRADEMARK.md)
 
