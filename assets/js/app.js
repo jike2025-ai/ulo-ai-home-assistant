@@ -42,7 +42,7 @@ const LANGS={
   greet:n=>`How far${n?', '+n:''}! Na Ụlọ AI be dis 🏠 Wetin you wan control? Try “put on light”.`,
   reply:'How far! I dey fine. Tell me wetin you wan control — try “put on light”.',
   on:d=>`Correct ✅ ${d} don on.`,off:d=>`Correct ✅ ${d} don off.`,
-  unknown:'No vex, I never sabi that one 🙏 Try “put on light”, “open gate”, or teach me below.',
+  unknown:'No vex, I never sabi that one 🙏 Abeg try “put on light” or “open gate”, abi teach me for down.',
   placeholder:'Try: put on light • off am • open gate • how far • NEPA don go',
   examples:['put on light','off am','open gate','how far','NEPA don go','how much prepaid remain?']},
  english:{label:'English (Naija)',speech:'en-NG',eyebrow:'Welcome home',
@@ -116,15 +116,15 @@ function applyScene(id){const s=scenes.find(x=>x[0]===id);if(!s)return;
  if(id==='generator')return setPower('generator');
  const on={'welcome-home':['light','fan','camera'],'movie-night':['tv','fan'],'good-night':['camera','fridge']}[id]||[];
  state.devices.forEach(d=>d.on=on.includes(d.id));
- say(id==='good-night'?{igbo:'Ụra ọma 🌙',yoruba:'O dáàrọ̀ 🌙',hausa:'Sai da safe 🌙',pidgin:'Good night o 🌙',english:'Good night 🌙'}[profile.language]+' Gate locked, CCTV dey watch.'
-   :id==='welcome-home'?L().greet(profile.name):'Movie night 🎬 Enjoy!');
+ say(id==='good-night'?{igbo:'Ụra ọma 🌙',yoruba:'O dáàrọ̀ 🌙',hausa:'Sai da safe 🌙',pidgin:'Good night o 🌙 Sleep well, gate don lock, CCTV dey watch.',english:'Good night 🌙 Gate locked, CCTV is watching.'}[profile.language]
+   :id==='welcome-home'?L().greet(profile.name):profile.language==='pidgin'?'Movie night don set 🎬 Enjoy yourself o!':'Movie night 🎬 Enjoy!');
  renderDevices();record('scene','Scene: '+s[2])}
-function handle(raw){say(raw,true);
+function handle(raw){say(raw,true);try{const n=(+localStorage.getItem('ulo-try-count')||0)+1;localStorage.setItem('ulo-try-count',n);const tc=document.querySelector('#tryCount');if(tc)tc.textContent=(profile.language==='pidgin'?'Commands wey you don try for this phone: ':'Commands you have tried on this device: ')+n+(profile.language==='pidgin'?' (na only for here we count am, e no dey go anywhere)':' (counted only here, never sent anywhere)');}catch(e){}
  const p=window.UloParser.parseCommand(raw,{learned,preferredLanguage:profile.language});
  record(p.intent,`"${raw}" → ${p.intent}${p.device?' / '+p.device:''}${p.scene?' / '+p.scene:''} (${p.language}${p.learned?', taught phrase':''})`);
  if(p.intent==='greeting')return say(L().reply);
  if(p.intent==='scene')return applyScene(p.scene);
- if(p.intent==='energy_status')return say(`Prepaid ₦${state.prepaid.toLocaleString()} • Inverter ${state.inverter}% • Generator fuel ${state.fuel}% • Source: ${state.power.toUpperCase()}.`);
+ if(p.intent==='energy_status')return say(profile.language==='pidgin'?`Prepaid na ₦${state.prepaid.toLocaleString()} • Inverter na ${state.inverter}% • Generator fuel na ${state.fuel}% • Na ${state.power.toUpperCase()} dey supply light now.`:`Prepaid ₦${state.prepaid.toLocaleString()} • Inverter ${state.inverter}% • Generator fuel ${state.fuel}% • Source: ${state.power.toUpperCase()}.`);
  if(['turn_on','turn_off','open','close'].includes(p.intent)){
    const d=state.devices.find(x=>x.id===p.device)||state.devices[0];
    d.on=(p.intent==='turn_on'||p.intent==='open');renderDevices();
@@ -199,11 +199,11 @@ $('#learnBtn').onclick=()=>{$('#learnStatus').textContent='Listening… press a 
  setTimeout(()=>{$('#learnStatus').textContent='✅ Signal captured (simulated): RF 433MHz, code saved as “Fan remote — speed”. In hardware phase this is stored on the bridge.';
  record('clone','Cloned remote signal (simulated)')},1400)};
 $('#micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR)return say('Voice input no dey this browser. Type your command — Igbo, Yorùbá, Hausa, Pidgin or English.');
+ if(!SR)return say(profile.language==='pidgin'?'Voice no dey work for this browser. Abeg type wetin you wan make I do.':'Voice input is not available in this browser. Type your command.');
  const r=new SR();r.lang=L().speech;$('#orb').classList.add('listening');
  r.onresult=e=>handle(e.results[0][0].transcript);
  r.onend=()=>$('#orb').classList.remove('listening');
- r.onerror=()=>{$('#orb').classList.remove('listening');say('I no hear well. Try again, or type am.')};
+ r.onerror=()=>{$('#orb').classList.remove('listening');say(profile.language==='pidgin'?'I no hear you well. Abeg try again, abi type am.':'I did not hear that clearly. Try again, or type it.')};
  r.start();};
 renderDevices();renderEnergy();applyLanguage();
 say(L().greet(profile.name));

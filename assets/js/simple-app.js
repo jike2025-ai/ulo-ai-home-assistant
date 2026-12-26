@@ -19,10 +19,10 @@
                rooms:'Ɗakuna', camera:'Kyamara', alarm:'Ƙararrawa', ask:'Tambayi Ụlọ',
                examples:['kunna haske','kashe fan','bude kofa','sai da safe','kunna alarm','sannu'],
                on:'To, an kunna ✅', off:'An kashe ✅', unknown:'Yi haƙuri, ban gane ba. Sake gwadawa.', hello:'Sannu! Ta yaya zan taimaka?' },
-    pidgin:  { tag:'Your house. Your language.', greet:'Welcome home', scenes:'Scenes', fav:'Favourites',
-               rooms:'Rooms', camera:'Camera', alarm:'Alarm', ask:'Ask Ụlọ',
+    pidgin:  { tag:'Na your house. Na your language.', greet:'Welcome home o', scenes:'Wetin you wan run?', fav:'Things wey you dey use pass',
+               rooms:'Rooms dem', camera:'Kamera', alarm:'Alarm', ask:'Ask Ụlọ',
                examples:['put on light','abeg off light','NEPA don go','how far','arm alarm','who dey gate'],
-               on:'Done ✅', off:'Done, e don off ✅', unknown:'Sorry, I no understand. Try again.', hello:'How far! Wetin I fit do for you?' },
+               on:'Correct ✅ e don on:', off:'Correct ✅ e don off:', unknown:'No vex, I no understand that one. Abeg try am again.', hello:'How far! Wetin you wan make I do for you?' },
     english: { tag:'Your Home. Your Language.', greet:'Welcome home', scenes:'Scenes', fav:'Favourites',
                rooms:'Rooms', camera:'Camera', alarm:'Alarm', ask:'Ask Ụlọ',
                examples:['turn on the light','turn off fan','good night','arm alarm','check camera','good evening'],
@@ -61,6 +61,7 @@
     try { localStorage.setItem('ulo-simple-app', JSON.stringify({ lang:state.lang, devices:state.devices, arm:state.arm })); } catch (e) {}
   }
   function L() { return LANGS[state.lang] || LANGS.english; }
+  function t(en, pcm) { return state.lang === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
   function device(id) { return DEVICES.filter(function (d) { return d.id === id; })[0]; }
   function nowTime() { return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
 
@@ -118,18 +119,20 @@
   }
   function sceneReply(id) {
     var s = SCENES.filter(function (x) { return x.id === id; })[0];
+    var pcm = { 'welcome-home':'Welcome home o','movie-night':'Movie night don set','good-night':'Good night o, sleep well','nepa-don-go':'NEPA don go, inverter don carry am','generator':'Generator mode don set' };
+    if (state.lang === 'pidgin') return 'Correct ✅ ' + (pcm[id] || id) + '.';
     return (s ? s.icon + ' ' + s.name : id) + ' ✅';
   }
   function setPower(p) {
     state.power = p;
     $('#powerLine').textContent = p === 'nepa' ? '⚡ NEPA dey · Inverter 86%'
-      : p === 'inverter' ? '🔋 NEPA don go · Inverter 86% · load-shedding on'
-      : '⛽ Generator mode · fuel 62%';
+      : p === 'inverter' ? t('🔋 NEPA don go · Inverter 86% · load-shedding on','🔋 NEPA don go · Inverter na 86% · I don off heavy load')
+      : t('⛽ Generator mode · fuel 62%','⛽ Generator dey run · fuel na 62%');
     $('#powerToggle').textContent = p === 'nepa' ? 'NEPA don go' : 'NEPA don come';
   }
   $('#powerToggle').addEventListener('click', function () {
-    if (state.power === 'nepa') { runScene('nepa-don-go'); say('🔋 Inverter mode. AC and pump off to save battery.'); }
-    else { setPower('nepa'); say('⚡ NEPA don come!'); }
+    if (state.power === 'nepa') { runScene('nepa-don-go'); say(t('🔋 Inverter mode. AC and pump off to save battery.','🔋 Inverter don carry am. I don off AC and pump make battery last.')); }
+    else { setPower('nepa'); say(t('⚡ NEPA don come!','⚡ NEPA don come o! Inverter dey charge now.')); }
   });
 
   /* ---------- camera & alarm (simulated) ---------- */
@@ -142,15 +145,15 @@
   function renderArm() {
     $$('[data-arm]').forEach(function (b) { b.classList.toggle('active', b.dataset.arm === state.arm); });
     var armed = state.arm !== 'disarmed';
-    $('#secTitle').textContent = armed ? 'Alarm armed · ' + (state.arm === 'home' ? 'Home' : 'Away') : 'Alarm disarmed';
-    $('#secSub').textContent = armed ? 'Gate camera monitoring · tap for Camera' : 'Tap to open Camera & security';
+    $('#secTitle').textContent = armed ? t('Alarm armed · ','Alarm don set · ') + (state.arm === 'home' ? t('Home','For house') : t('Away','Nobody for house')) : t('Alarm disarmed','Alarm never set');
+    $('#secSub').textContent = armed ? t('Gate camera monitoring · tap for Camera','Gate kamera dey watch · tap make you see am') : t('Tap to open Camera & security','Tap make you open kamera and security');
     $('#secIcon').textContent = armed ? '🛡️' : '🔓';
     $('#securityCard').classList.toggle('armed', armed);
     save();
   }
   function setArm(mode) {
     state.arm = mode; renderArm();
-    logEvent(mode === 'disarmed' ? '🔓 Alarm disarmed' : '🛡️ Alarm armed (' + mode + ')');
+    logEvent(mode === 'disarmed' ? t('🔓 Alarm disarmed','🔓 Alarm don off') : t('🛡️ Alarm armed (','🛡️ Alarm don set (') + mode + ')');
   }
   $$('[data-arm]').forEach(function (b) { b.addEventListener('click', function () { setArm(b.dataset.arm); }); });
 
@@ -158,23 +161,23 @@
   function cameraEvent(kind) {
     var person = $('#person'), box = $('#motionBox');
     person.classList.add('show'); box.hidden = false;
-    $('#feedStatus').textContent = kind === 'intruder' ? '⚠️ Person at the gate — checking…' : 'Motion detected at the gate';
+    $('#feedStatus').textContent = kind === 'intruder' ? t('⚠️ Person at the gate — checking…','⚠️ Person dey gate — make I check am…') : t('Motion detected at the gate','Something don move for gate');
     setTimeout(function () { person.classList.remove('show'); box.hidden = true;
-      if (!alertActive) $('#feedStatus').textContent = 'Monitoring… no motion'; }, 6000);
+      if (!alertActive) $('#feedStatus').textContent = t('Monitoring… no motion','I dey watch… nothing dey move'); }, 6000);
 
-    if (kind === 'motion') { logEvent('📷 Motion at gate camera'); return; }
+    if (kind === 'motion') { logEvent(t('📷 Motion at gate camera','📷 Something move for gate kamera')); return; }
     if (state.arm === 'disarmed') {
-      logEvent('📷 Person at gate (alarm disarmed — no siren)');
-      say('📷 Person dey gate. Alarm disarmed, so no siren.');
+      logEvent(t('📷 Person at gate (alarm disarmed — no siren)','📷 Person dey gate (alarm never set — siren no go blow)'));
+      say(t('📷 Person dey gate. Alarm disarmed, so no siren.','📷 Person dey gate o. Alarm never set, na why siren no blow.'));
       return;
     }
     alertActive = true;
     $('#alertBox').hidden = false;
     $('#camBadge').hidden = false;
     $('#securityCard').classList.add('alerting');
-    $('#feedStatus').textContent = '🚨 INTRUDER ALERT — siren sounding (simulated)';
-    $('#secTitle').textContent = '🚨 Intruder alert at gate';
-    logEvent('🚨 Intruder alert — person at gate, siren + snapshot sent (simulated)');
+    $('#feedStatus').textContent = t('🚨 INTRUDER ALERT — siren sounding (simulated)','🚨 WAHALA FOR GATE — siren dey blow (na demo)');
+    $('#secTitle').textContent = t('🚨 Intruder alert at gate','🚨 Person wey no suppose dey gate don show');
+    logEvent(t('🚨 Intruder alert — person at gate, siren + snapshot sent (simulated)','🚨 Alert for gate — person dey there, siren and picture don go (na demo)'));
     toggleDevice('light', true); renderDevices();
     beep();
   }
@@ -183,13 +186,13 @@
     $('#alertBox').hidden = true;
     $('#camBadge').hidden = true;
     $('#securityCard').classList.remove('alerting');
-    $('#feedStatus').textContent = 'Monitoring… no motion';
+    $('#feedStatus').textContent = t('Monitoring… no motion','I dey watch… nothing dey move');
     renderArm(); logEvent(note);
   }
   $('#motionBtn').addEventListener('click', function () { cameraEvent('motion'); });
   $('#intruderBtn').addEventListener('click', function () { cameraEvent('intruder'); });
-  $('#ackBtn').addEventListener('click', function () { clearAlert('✅ Alert acknowledged by owner'); });
-  $('#falseBtn').addEventListener('click', function () { clearAlert('ℹ️ Marked “not an intruder” — Ụlọ learns this zone'); });
+  $('#ackBtn').addEventListener('click', function () { clearAlert(t('✅ Alert acknowledged by owner','✅ Owner don see the alert')); });
+  $('#falseBtn').addEventListener('click', function () { clearAlert(t('ℹ️ Marked “not an intruder” — Ụlọ learns this zone','ℹ️ No be intruder — Ụlọ go remember this side')); });
   function beep() {
     try {
       var ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -212,14 +215,16 @@
   function say(text) { bubble(text, 'ai'); }
   function handleCommand(raw) {
     bubble(raw, 'me');
+    try { var n = (+localStorage.getItem('ulo-try-count') || 0) + 1; localStorage.setItem('ulo-try-count', n);
+      var tc = $('#tryCount'); if (tc) tc.textContent = t('Commands you have tried on this device: ','Commands wey you don try for this phone: ') + n + t(' (counted only here, never sent anywhere)',' (na only for here we count am, e no dey go anywhere)'); } catch (e) {}
     var p = window.UloParser.parseCommand(raw, { preferredLanguage: state.lang });
     var d = p.device ? device(p.device) : null;
     if (p.intent === 'greeting') return say(L().hello);
     if (p.intent === 'scene') { runScene(p.scene); return say(sceneReply(p.scene)); }
-    if (p.intent === 'energy_status') return say($('#powerLine').textContent + ' · Prepaid ₦4,250 (simulated)');
-    if (p.intent === 'arm_alarm') { setArm('away'); return say('🛡️ Alarm armed. Gate camera dey watch.'); }
-    if (p.intent === 'disarm_alarm') { setArm('disarmed'); clearAlert('🔓 Alarm disarmed by voice (app-confirmed in real home)'); return say('🔓 Alarm disarmed.'); }
-    if (p.intent === 'camera_status') { show('camera'); return say(alertActive ? '🚨 Person dey gate — alert active!' : '📷 Gate camera clear. No intruder.'); }
+    if (p.intent === 'energy_status') return say($('#powerLine').textContent + t(' · Prepaid ₦4,250 (simulated)',' · Prepaid na ₦4,250 (na demo)'));
+    if (p.intent === 'arm_alarm') { setArm('away'); return say(t('🛡️ Alarm armed. Gate camera dey watch.','🛡️ Alarm don set. Gate kamera dey watch well-well.')); }
+    if (p.intent === 'disarm_alarm') { setArm('disarmed'); clearAlert(t('🔓 Alarm disarmed by voice (app-confirmed in real home)','🔓 Na voice off alarm (for real house, app go confirm am)')); return say(t('🔓 Alarm disarmed.','🔓 Alarm don off. No wahala.')); }
+    if (p.intent === 'camera_status') { show('camera'); return say(alertActive ? t('🚨 Person dey gate — alert active!','🚨 Person dey gate o — alert still dey on!') : t('📷 Gate camera clear. No intruder.','📷 Gate kamera clear. Nobody dey there.')); }
     if ((p.intent === 'turn_on' || p.intent === 'turn_off') && d) {
       toggleDevice(d.id, p.intent === 'turn_on');
       return say((p.intent === 'turn_on' ? L().on : L().off) + ' ' + d.icon + ' ' + d.name);
@@ -227,9 +232,9 @@
     if ((p.intent === 'open' || p.intent === 'close') && (d || true)) {
       var target = d && d.openable ? d : device('door');
       toggleDevice(target.id, p.intent === 'close');
-      return say((p.intent === 'open' ? '🔓 Opened ' : '🔐 Closed/locked ') + target.name + ' (simulated)');
+      return say(state.lang === 'pidgin' ? (p.intent === 'open' ? '🔓 I don open ' : '🔐 I don close/lock ') + target.name + ' (na demo)' : (p.intent === 'open' ? '🔓 Opened ' : '🔐 Closed/locked ') + target.name + ' (simulated)');
     }
-    if (p.intent === 'device_query' && d) return say(d.icon + ' ' + d.name + ' is ' + (state.devices[d.id] ? 'ON' : 'OFF'));
+    if (p.intent === 'device_query' && d) return say(state.lang === 'pidgin' ? d.icon + ' ' + d.name + ' dey ' + (state.devices[d.id] ? 'ON' : 'OFF') + ' now.' : d.icon + ' ' + d.name + ' is ' + (state.devices[d.id] ? 'ON' : 'OFF'));
     return say(L().unknown);
   }
   $('#cmdForm').addEventListener('submit', function (e) {
@@ -239,11 +244,11 @@
   });
   $('#micBtn').addEventListener('click', function () {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { say('🎤 Voice input no dey this browser — type am instead.'); return; }
+    if (!SR) { say(t('🎤 Voice input no dey this browser — type am instead.','🎤 Voice no dey work for this browser — abeg type am.')); return; }
     var r = new SR();
     r.lang = { igbo:'ig-NG', yoruba:'yo-NG', hausa:'ha-NG', pidgin:'en-NG', english:'en-NG' }[state.lang];
     r.onresult = function (e) { handleCommand(e.results[0][0].transcript); };
-    r.onerror = function () { say('🎤 I no hear well — try again.'); };
+    r.onerror = function () { say(t('🎤 I no hear well — try again.','🎤 I no hear you well — abeg try again.')); };
     r.start();
   });
 
@@ -265,6 +270,16 @@
     $$('[data-example]').forEach(function (b) {
       b.addEventListener('click', function () { handleCommand(b.dataset.example); });
     });
+    var nav = $$('.bottomnav small');
+    if (nav.length === 4) { nav[0].textContent = t('Home','House'); nav[1].textContent = t('Rooms','Rooms dem'); nav[2].textContent = t('Camera','Kamera'); nav[3].textContent = t('Ask Ụlọ','Ask Ụlọ'); }
+    $('#sendBtn').textContent = t('Send','Send am');
+    $('#cmdInput').placeholder = state.lang === 'pidgin' ? 'Try am: put on light' : 'Try: gbanye ọkụ';
+    $('#askHint').textContent = t('Talk to Ụlọ in your language. In the real home, this brain lives in the Ụlọ Bridge.','Talk to Ụlọ for your own language. For real house, na inside Ụlọ Bridge this brain go dey.');
+    $('#ackBtn').textContent = t('I don see am','I don see am');
+    $('#falseBtn').textContent = t('Not an intruder','No be intruder');
+    $('#alertTitle').textContent = t('🚨 Intruder alert','🚨 Wahala for gate');
+    $('#alertText').textContent = t('Person detected at the gate while alarm is armed.','Person dey gate and alarm don set.');
+    renderArm(); setPower(state.power);
     save();
   }
   $('#langSelect').addEventListener('change', function () { state.lang = this.value; renderLang(); say(L().hello); });
@@ -285,6 +300,6 @@
 
   /* ---------- init ---------- */
   renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa');
-  logEvent('📷 Gate camera connected (simulated)');
+  logEvent(t('📷 Gate camera connected (simulated)','📷 Gate kamera don connect (na demo)'));
   say(L().hello);
 })();
