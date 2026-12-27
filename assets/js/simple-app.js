@@ -163,7 +163,7 @@
       state.lang = res.user.settings.language; save(); renderLang();
     }
     if (res.ok && goHome) enterApp();
-    else if (wasSignedIn && !accountStatus().signedIn) showOnboarding('signup');
+    else if (wasSignedIn && !accountStatus().signedIn) showOnboarding('login');
   }
   function clearPrivateData() {
     if (PA) { state.assistant = PA.createAssistantState({}); pendingHomeAction = null; renderAssistant(); }
@@ -1067,6 +1067,25 @@
       gestureStatus(t('Listening for “Ụlọ …” — say e.g. “Ụlọ, put on light”.','I dey listen for “Ụlọ …” — talk like “Ụlọ, put on light”.'));
     });
   })();
+
+  /* ---------- settings ---------- */
+  $('#gearBtn').addEventListener('click', function () {
+    show('profile');
+    var st = accountStatus();
+    var target = st.signedIn && st.role === 'member' ? $('#secSettings') : $('#secApp');
+    target.open = true; target.scrollIntoView({ block:'center' });
+  });
+  function applyTextSize(v) { document.documentElement.style.zoom = v; $('#setTextSize').value = v; }
+  try { applyTextSize(localStorage.getItem('ulo-text-size') || '1'); } catch (e) {}
+  $('#setTextSize').addEventListener('change', function () {
+    applyTextSize(this.value); try { localStorage.setItem('ulo-text-size', this.value); } catch (e) {}
+  });
+  $('#resetHomeBtn').addEventListener('click', function () {
+    if (!window.confirm('Reset all simulated devices to their default state?')) return;
+    DEVICES.forEach(function (d) { state.devices[d.id] = (d.id === 'fridge' || d.id === 'lock'); });
+    if (state.tv) { state.tv.power = false; state.tv.playing = false; }
+    save(); renderDevices(); renderTv(); say(t('Devices reset.','I don reset the devices.'));
+  });
 
   /* ---------- Ask sub-tabs ---------- */
   $$('[data-panel]').forEach(function (b) {

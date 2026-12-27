@@ -101,6 +101,7 @@
       <img src="assets/ulo-ai-logo.svg" alt="Ụlọ AI logo — © Cybertechx Engineering Enterprises / Judah Ike">
       <div><strong>Ụlọ AI <em class="badge" title="Devices, camera and assistant are simulated until the Ụlọ Bridge arrives">Demo</em></strong><small id="tagline">Your Home. Your Language.</small></div>
     </div>
+    <button type="button" class="gear" id="gearBtn" aria-label="Settings and sign out"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100"/></svg></button>
     <label class="langwrap"><span class="sr">Language</span>
       <select id="langSelect" aria-label="Choose your language">
         <option value="igbo">Igbo</option>
@@ -298,11 +299,6 @@
     <!-- PROFILE / ACCOUNT / SETTINGS -->
     <section class="view" id="view-profile" aria-label="Profile, account and settings">
       <h1>Profile</h1>
-      <p class="hint" id="accountHint">Members get full access: phone pairing, personal assistant,
-      routine creation, alarm control, profile, settings and self-learning.
-      Guest access has no time limit; it is limited to basic features. Accounts are saved on this
-      device only for now (simulated) — passwords are salted + hashed, never stored
-      as plain text. Please do not reuse an important password here.</p>
       <p class="account-status" id="accountStatus" aria-live="polite"></p>
 
       <div id="authPanel">
@@ -352,8 +348,24 @@
             <small id="profileEmail"></small>
             <span class="role-badge" id="profileRole">Member · full access</span></div>
         </div>
+        <button type="button" class="signout-btn" id="signOutBtn">Sign out / switch account</button>
 
-        <h2>User profile</h2>
+        <details class="menu" id="secSettings" open><summary>Settings</summary>
+        <div class="auth-card" id="settingsCard">
+          <label class="check"><input type="checkbox" id="setVoiceReplies"> Voice replies</label>
+          <label class="check" hidden><input type="checkbox" id="setWakeWord"> Wake-word listening (“Ụlọ …”)</label>
+          <label class="check"><input type="checkbox" id="setNotifications"> Notifications</label>
+          <label class="check"><input type="checkbox" id="setLearning"> Self-learning (learn my language, routines &amp; habits)</label>
+          <label class="check"><input type="checkbox" id="setRoutineSuggestions"> Routine suggestions</label>
+          <label class="check"><input type="checkbox" id="setPersonalization"> Personalization (greetings &amp; favourites)</label>
+          <label>Quiet hours<input id="setQuietHours" placeholder="22:00–06:00"></label>
+          <label hidden>Temperature unit
+            <select id="setTempUnit"><option value="C">°C Celsius</option>
+            <option value="F">°F Fahrenheit</option></select></label>
+          <button type="button" class="primary-btn" id="saveSettingsBtn">Save settings</button>
+        </div>
+        </details>
+        <details class="menu" id="secProfile"><summary>Edit profile</summary>
         <form class="auth-card" id="profileForm">
           <label>Display name<input id="pfDisplayName" autocomplete="name"></label>
           <label>Preferred name (Ụlọ greets you with this)<input id="pfPreferredName"></label>
@@ -371,23 +383,8 @@
           <label>Avatar colour<input type="color" id="pfAvatarColor" value="#00d8ff"></label>
           <button type="submit" class="primary-btn">Save profile</button>
         </form>
-
-        <h2>Settings</h2>
-        <div class="auth-card" id="settingsCard">
-          <label class="check"><input type="checkbox" id="setVoiceReplies"> Voice replies</label>
-          <label class="check" hidden><input type="checkbox" id="setWakeWord"> Wake-word listening (“Ụlọ …”)</label>
-          <label class="check"><input type="checkbox" id="setNotifications"> Notifications</label>
-          <label class="check"><input type="checkbox" id="setLearning"> Self-learning (learn my language, routines &amp; habits)</label>
-          <label class="check"><input type="checkbox" id="setRoutineSuggestions"> Routine suggestions</label>
-          <label class="check"><input type="checkbox" id="setPersonalization"> Personalization (greetings &amp; favourites)</label>
-          <label>Quiet hours<input id="setQuietHours" placeholder="22:00–06:00"></label>
-          <label hidden>Temperature unit
-            <select id="setTempUnit"><option value="C">°C Celsius</option>
-            <option value="F">°F Fahrenheit</option></select></label>
-          <button type="button" class="primary-btn" id="saveSettingsBtn">Save settings</button>
-        </div>
-
-        <h2>Self-learning profile</h2>
+        </details>
+        <details class="menu" id="secLearning"><summary>Teach Ụlọ and learning</summary>
         <div class="auth-card">
           <p class="hint" id="learningSummary" aria-live="polite"></p>
           <ul class="events" id="learningSuggestions"></ul>
@@ -406,17 +403,17 @@
           </div>
           <ul class="events" id="taughtList"></ul>
         </div>
-
-        <h2>Account</h2>
+        </details>
+        <details class="menu" id="secAccount"><summary>Password and account</summary>
         <div class="auth-card">
           <label>Current password<input type="password" id="curPassword" autocomplete="current-password"></label>
           <label>New password<input type="password" id="newPassword" autocomplete="new-password" placeholder="8+ characters, letters + a number"></label>
           <div class="row">
             <button type="button" id="changePasswordBtn">Change password</button>
-            <button type="button" id="signOutBtn">Sign out</button>
           </div>
           <button type="button" class="danger-btn" id="deleteAccountBtn">Delete account, profile &amp; learning</button>
         </div>
+        </details>
       </div>
 
       <div id="guestPanelActive" hidden>
@@ -430,8 +427,21 @@
         personal assistant, routine creation, alarm control, profile, settings
         and self-learning.</p>
         <button type="button" class="primary-btn" id="guestUpgradeBtn">Create account for full access</button>
-        <button type="button" class="danger-btn" id="guestEndBtn">End guest session</button>
+        <button type="button" class="danger-btn" id="guestEndBtn">Sign in with an account</button>
       </div>
+
+      <details class="menu" id="secApp"><summary>App settings</summary>
+        <div class="auth-card">
+          <label>Text size<select id="setTextSize"><option value="1">Normal</option><option value="1.12">Large</option><option value="1.25">Extra large</option></select></label>
+          <button type="button" class="ghost-btn" id="resetHomeBtn">Reset devices to default</button>
+          <p class="hint">Change the language with the menu at the top of the screen.</p>
+        </div>
+      </details>
+      <p class="hint" id="accountHint">Members get full access: phone pairing, personal assistant,
+      routine creation, alarm control, profile, settings and self-learning.
+      Guest access has no time limit; it is limited to basic features. Accounts are saved on this
+      device only for now (simulated) — passwords are salted + hashed, never stored
+      as plain text. Please do not reuse an important password here.</p>
 
       <h2>Plans</h2>
       <div class="plan"><div class="plan-head"><strong>Ụlọ Free</strong><span>₦0</span></div>

@@ -220,3 +220,16 @@ h1{font-size:31px;letter-spacing:-.035em}h2{font-size:15px;text-transform:upperc
 button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .subtabs button{flex:1 1 auto;padding:0 6px;font-size:13px}
+
+.gear{margin-left:auto;width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
+.gear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.signout-btn{width:100%;margin:8px 0 14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:15px;font-weight:700;cursor:pointer}
+.menu{margin-bottom:10px}
+.menu>summary{cursor:pointer;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:700;list-style:none;display:flex;justify-content:space-between}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary:after{content:"›";color:var(--muted);font-size:20px;line-height:1}
+.menu[open]>summary:after{transform:rotate(90deg)}
+.menu>.auth-card{margin:8px 0 0}
+.appbar{gap:8px}.appbar .brand{min-width:0}
+.langwrap select{max-width:112px;padding:10px 8px}
+@media(max-width:420px){.appbar .brand small{display:none}.appbar .brand img{width:40px;height:40px}}
