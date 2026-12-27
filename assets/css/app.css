@@ -80,3 +80,8 @@ h1{font-size:28px;margin:14px 0 6px}h2{font-size:17px;margin:24px 0 10px;color:#
 #tapPad{width:100%;margin-top:12px;padding:26px 16px;border-radius:20px;border:2px dashed rgba(0,216,255,.55);background:linear-gradient(160deg,rgba(0,216,255,.12),rgba(123,60,255,.14)),var(--card);color:var(--text);font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #tapPad:active{border-color:var(--amber);transform:scale(.99)}
 #gestureSimChips{margin-top:12px}
+
+#routineName{flex:1;min-width:0;background:#070d1f;border:1px solid var(--line);color:var(--text);border-radius:14px;padding:13px;font-size:15px}
+#tvProfile{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 12px;margin-left:8px}
+.tv-screen{margin:14px 0;padding:28px 16px;text-align:center;border-radius:20px;border:1px solid rgba(0,216,255,.45);background:linear-gradient(150deg,rgba(0,216,255,.16),rgba(123,60,255,.2)),#07122e;font-size:18px;font-weight:700;line-height:1.5}
+#routineHistory{margin-top:12px}

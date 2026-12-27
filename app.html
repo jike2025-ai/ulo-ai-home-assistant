@@ -34,7 +34,7 @@
     </label>
   </header>
 
-  <p class="demo">▶ LIVE DEMO · devices &amp; camera simulated · real control comes with the Ụlọ Bridge</p>
+  <p class="demo">▶ LIVE DEMO · devices, routines, TV &amp; camera simulated · real control comes with the Ụlọ Bridge</p>
   <button id="installBtn" class="install" hidden>⬇ Install Ụlọ AI on this phone</button>
 
   <main>
@@ -127,6 +127,34 @@
       No tracking: this demo counts tries only on your own device and sends nothing anywhere. Feedback is voluntary.</p>
       <p class="hint" id="askHint">Talk to Ụlọ in your language. In the real home, this brain lives in the Ụlọ Bridge.</p>
 
+
+      <h2 id="routineTitle">⚡ Routines</h2>
+      <p class="hint" id="routineHint">Alexa-style routines, Nigerian-first: NEPA, inverter, generator, prayer/study, departure and security. Tap one to test-run it (simulated), or say “movie night”, “prayer time”, “morning briefing”.</p>
+      <div class="chips" id="routineChips" aria-label="Routines"></div>
+      <p class="hint" id="routineStatus" aria-live="polite"></p>
+      <div class="row">
+        <input id="routineName" placeholder="New routine name e.g. Evening News" aria-label="New routine name">
+        <button type="button" id="addRoutineBtn">➕ Add routine</button>
+      </div>
+      <ul class="events" id="routineHistory" aria-label="Routine history"></ul>
+
+      <h2 id="tvTitle">📺 Smart TV</h2>
+      <p class="hint" id="tvHint">Simulated now. Real control via Ụlọ Bridge: IR learn/blast, HDMI-CEC, Android/Google TV, Samsung, LG and Matter where supported. Say “open Netflix”, “volume up”, “channel 5”, “HDMI 2”.</p>
+      <label class="hint">TV type
+        <select id="tvProfile" aria-label="TV type">
+          <option value="android">Android TV / Google TV</option>
+          <option value="samsung">Samsung Smart TV</option>
+          <option value="lg">LG Smart TV</option>
+          <option value="ir">Any TV · IR remote learn</option>
+          <option value="cec">HDMI-CEC</option>
+          <option value="matter">Matter TV / streamer</option>
+          <option value="generic">Generic smart TV</option>
+        </select>
+      </label>
+      <div class="tv-screen" id="tvScreen" aria-live="polite">📺 TV off · simulated</div>
+      <div class="chips" id="tvRemote" aria-label="TV remote"></div>
+      <div class="chips" id="tvApps" aria-label="TV apps and favourites"></div>
+
       <h2 id="gestureTitle">🖐️ Gestures, sound &amp; taps</h2>
       <p class="hint" id="gestureHint">Control Ụlọ without talking. Camera/mic are OFF until you tap to start them,
       analysis is local only — nothing is recorded or uploaded. Gestures can never open the gate or disarm the alarm.</p>
@@ -151,6 +179,7 @@
 </div>
 <script src="assets/js/parser.js"></script>
 <script src="assets/js/gestures.js"></script>
+<script src="assets/js/routines.js"></script>
 <script src="assets/js/simple-app.js"></script>
 </body>
 </html>

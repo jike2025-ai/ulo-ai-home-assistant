@@ -44,6 +44,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 node tests/parser.test.js     # parser tests, 5 languages
 node tests/language-detection.test.js  # per-utterance auto-detection
 node tests/gestures.test.js   # gestures, clap/snap, taps, wake word
+node tests/routines.test.js   # routines + smart-TV control
 ```
 Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on light` •
 `mepee ụzọ` • `ṣí ìlẹ̀kùn` • `bude kofa` • `NEPA don go` • `ụra ọma` •
@@ -62,6 +63,19 @@ Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on lig
   clap/snap via opt-in mic, tap/double/triple/long-press pad, and the
   “Ụlọ …” wake keyword — all local-only, nothing recorded, and never
   able to open the gate or disarm the alarm (docs/GESTURES_AND_SOUND.md)
+- **Routines (Alexa-style, Nigerian-first)**: time/voice/NEPA/generator/
+  arrival/departure/motion/gesture/clap triggers → multi-step actions
+  (devices, scenes, TV, announcements, reminders, timers, music/radio,
+  camera, arm, notifications). Defaults: NEPA Don Come/Go inverter saver,
+  Generator, Welcome Home, Good Night, Movie Night, Morning Briefing,
+  Prayer/Study, School/Work Departure, Water Pump, Security Away —
+  create/test-run in the app, history kept locally
+  (docs/ROUTINES_AND_TV.md)
+- **Smart TV control**: power, volume, mute, channel, HDMI input,
+  navigation, play/pause, Netflix/Prime Video/YouTube/Showmax/DStv,
+  favourites, picture/sound — simulated now; real via Bridge IR
+  learn/blast, HDMI-CEC, Android/Google TV, Samsung, LG and Matter
+  where supported (capability honestly labelled per TV type)
 - **Teach Ụlọ**: your phrase → action/device/scene; taught phrases win
 - **Opt-in learning**: activity log + routine suggestions ("you usually fan
   on around 22:00"), local-only storage, forget/clear controls — no covert
@@ -131,7 +145,7 @@ invited as collaborators by the owner via **Settings → Collaborators**.
 > owner chooses an open-source licence later, it will be announced here.
 
 ## Docs
-- [Gestures, sound & taps](docs/GESTURES_AND_SOUND.md) • [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
+- [Routines & smart TV](docs/ROUTINES_AND_TV.md) • [Gestures, sound & taps](docs/GESTURES_AND_SOUND.md) • [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
 - [Architecture V2 — app, bridge hub, cameras & alarm](docs/ARCHITECTURE_V2.md) • [Architecture](docs/ARCHITECTURE.md) • [Integrations](docs/INTEGRATIONS.md)
 - [MVP Roadmap — phases to a real Play/App Store product](docs/MVP_ROADMAP.md)
 - [Hardware bridge + shopping list](docs/HARDWARE_BRIDGE.md)

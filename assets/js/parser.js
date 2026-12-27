@@ -178,6 +178,31 @@
       return out('scene', has(text,['alotam','m lotala'])?'igbo':has(text,['mo ti de ile'])?'yoruba':has(text,['na dawo gida'])?'hausa':'pidgin',{scene:'welcome-home'});
     if (has(text,['gen mode','generator mode','start generator','gbanye generator','gbanye gen','tan janareto','kunna janareto']))
       return out('scene','mixed',{scene:'generator'});
+    // Smart TV + routines (simulated now; Bridge IR/CEC/network later)
+    var tvApp = has(text,['netflix'])?'Netflix':has(text,['prime video','amazon prime','prime'])?'Prime Video':
+      has(text,['youtube'])?'YouTube':has(text,['showmax'])?'Showmax':has(text,['dstv'])?'DStv':
+      has(text,['gotv'])?'GOtv':has(text,['disney'])?'Disney+':has(text,['spotify'])?'Spotify':null;
+    if (has(text,['volume up','increase volume','louder','raise volume','make tv loud']))
+      return out('tv_command',detection.language,{device:'tv',tvCommand:'volume_up'});
+    if (has(text,['volume down','decrease volume','lower volume','reduce volume','make tv low']))
+      return out('tv_command',detection.language,{device:'tv',tvCommand:'volume_down'});
+    if (has(text,['mute tv','mute the tv','mute'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'mute'});
+    if (has(text,['unmute tv','unmute'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'unmute'});
+    if (has(text,['channel up','next channel'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'channel_up'});
+    if (has(text,['channel down','previous channel','last channel'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'channel_down'});
+    var channelMatch=text.match(/channel (\d{1,3})/);
+    if (channelMatch) return out('tv_command',detection.language,{device:'tv',tvCommand:'channel_set',channel:+channelMatch[1]});
+    var inputMatch=text.match(/hdmi ?([1-4])/);
+    if (inputMatch && has(text,['input','source','hdmi'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'input',input:'HDMI '+inputMatch[1]});
+    if (tvApp && has(text,['open','play','watch','launch','put','start','show'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'open_app',app:tvApp});
+    if (has(text,['pause tv','pause','pause am'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'pause'});
+    if (has(text,['resume','play tv','continue playing'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'play'});
+    if (has(text,['save favourite','save favorite','add to favourites','add to favorites'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'favourite',app:tvApp});
+    if (has(text,['open favourite','open favorite','my favourite','my favorite'])) return out('tv_command',detection.language,{device:'tv',tvCommand:'open_favourite'});
+    if (has(text,['prayer time','study time','prayer mode','study mode'])) return out('routine',detection.language,{routineId:'prayer-study'});
+    if (has(text,['morning briefing','morning routine'])) return out('routine',detection.language,{routineId:'morning-briefing'});
+    if (has(text,['departure mode','school departure','work departure','i dey go out','i am leaving'])) return out('routine',detection.language,{routineId:'school-work-departure'});
+    if (has(text,['security away','away mode'])) return out('routine',detection.language,{routineId:'security-away'});
     // Security: arm/disarm alarm, camera check (auth is enforced by the app/bridge, never voice alone)
     if (has(text,['disarm alarm','disarm','off alarm','turn off alarm','gbanyuo alarm','pa alarm','kashe alarm','alarm off']))
       return out('disarm_alarm', has(text,['gbanyuo'])?'igbo':has(text,['pa alarm'])?'yoruba':has(text,['kashe'])?'hausa':'english',{device:'alarm'});

@@ -21,11 +21,11 @@
                on:'To, an kunna ✅', off:'An kashe ✅', unknown:'Yi haƙuri, ban gane ba. Sake gwadawa.', hello:'Sannu! Ta yaya zan taimaka?' },
     pidgin:  { tag:'Na your house. Na your language.', greet:'Welcome home o', scenes:'Wetin you wan run?', fav:'Things wey you dey use pass',
                rooms:'Rooms dem', camera:'Kamera', alarm:'Alarm', ask:'Ask Ụlọ',
-               examples:['put on light','abeg off light','NEPA don go','how far','arm alarm','who dey gate'],
+               examples:['put on light','abeg off light','NEPA don go','how far','arm alarm','who dey gate','open Netflix','volume up','prayer time'],
                on:'Correct ✅ e don on:', off:'Correct ✅ e don off:', unknown:'No vex, I no understand that one. Abeg try am again.', hello:'How far! Wetin you wan make I do for you?' },
     english: { tag:'Your Home. Your Language.', greet:'Welcome home', scenes:'Scenes', fav:'Favourites',
                rooms:'Rooms', camera:'Camera', alarm:'Alarm', ask:'Ask Ụlọ',
-               examples:['turn on the light','turn off fan','good night','arm alarm','check camera','good evening'],
+               examples:['turn on the light','turn off fan','good night','arm alarm','check camera','open Netflix','volume up','morning briefing'],
                on:'Done ✅', off:'Done, switched off ✅', unknown:'Sorry, I did not understand. Try again.', hello:'Welcome! How can I help?' }
   };
 
@@ -95,16 +95,19 @@
     { id:'generator',    icon:'⛽', name:'Generator' }
   ];
 
-  var state = { lang:'english', power:'nepa', arm:'disarmed', devices:{}, events:[] };
+  var state = { lang:'english', power:'nepa', arm:'disarmed', devices:{}, events:[], tv:null, routines:null, routineHistory:[], reminders:[] };
   try {
     var saved = JSON.parse(localStorage.getItem('ulo-simple-app') || '{}');
     if (saved.lang && LANGS[saved.lang]) state.lang = saved.lang;
     if (saved.devices) state.devices = saved.devices;
     if (saved.arm) state.arm = saved.arm;
+    if (saved.tv) state.tv = saved.tv;
+    if (saved.routines) state.routines = saved.routines;
+    if (saved.routineHistory) state.routineHistory = saved.routineHistory;
   } catch (e) { /* fresh state */ }
   DEVICES.forEach(function (d) { if (state.devices[d.id] === undefined) state.devices[d.id] = (d.id === 'fridge' || d.id === 'lock'); });
   function save() {
-    try { localStorage.setItem('ulo-simple-app', JSON.stringify({ lang:state.lang, devices:state.devices, arm:state.arm })); } catch (e) {}
+    try { localStorage.setItem('ulo-simple-app', JSON.stringify({ lang:state.lang, devices:state.devices, arm:state.arm, tv:state.tv, routines:state.routines, routineHistory:state.routineHistory })); } catch (e) {}
   }
   function L() { return LANGS[state.lang] || LANGS.english; }
   function t(en, pcm, lang) { return (lang || state.lang) === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
@@ -157,8 +160,8 @@
   }
   function runScene(id) {
     if (id === 'welcome-home') { toggleDevice('light', true); toggleDevice('fan', true); }
-    if (id === 'movie-night')  { toggleDevice('tv', true); toggleDevice('light', false); toggleDevice('ac', true); }
-    if (id === 'good-night')   { toggleDevice('light', false); toggleDevice('tv', false); toggleDevice('fan', true); setArm('home'); }
+    if (id === 'movie-night')  { toggleDevice('tv', true); if (R) runTv({ command:'open_app', app:'Netflix' }, true); toggleDevice('light', false); toggleDevice('ac', true); }
+    if (id === 'good-night')   { toggleDevice('light', false); toggleDevice('tv', false); if (R) runTv({ command:'power_off' }, true); toggleDevice('fan', true); setArm('home'); }
     if (id === 'nepa-don-go')  { setPower('inverter'); toggleDevice('ac', false); toggleDevice('pump', false); }
     if (id === 'generator')    { setPower('generator'); }
     renderDevices();
@@ -177,8 +180,8 @@
     $('#powerToggle').textContent = p === 'nepa' ? 'NEPA don go' : 'NEPA don come';
   }
   $('#powerToggle').addEventListener('click', function () {
-    if (state.power === 'nepa') { runScene('nepa-don-go'); say(t('🔋 Inverter mode. AC and pump off to save battery.','🔋 Inverter don carry am. I don off AC and pump make battery last.')); }
-    else { setPower('nepa'); say(t('⚡ NEPA don come!','⚡ NEPA don come o! Inverter dey charge now.')); }
+    if (state.power === 'nepa') { fireRoutines({ type:'power_nepa_out' }); runScene('nepa-don-go'); say(t('🔋 Inverter mode. AC and pump off to save battery.','🔋 Inverter don carry am. I don off AC and pump make battery last.')); }
+    else { fireRoutines({ type:'power_nepa_return' }); setPower('nepa'); say(t('⚡ NEPA don come!','⚡ NEPA don come o! Inverter dey charge now.')); }
   });
 
   /* ---------- camera & alarm (simulated) ---------- */
@@ -211,6 +214,7 @@
     setTimeout(function () { person.classList.remove('show'); box.hidden = true;
       if (!alertActive) $('#feedStatus').textContent = t('Monitoring… no motion','I dey watch… nothing dey move'); }, 6000);
 
+    fireRoutines({ type:'camera_person' });
     if (kind === 'motion') { logEvent(t('📷 Motion at gate camera','📷 Something move for gate kamera')); return; }
     if (state.arm === 'disarmed') {
       logEvent(t('📷 Person at gate (alarm disarmed — no siren)','📷 Person dey gate (alarm never set — siren no go blow)'));
@@ -252,6 +256,133 @@
   }
   setInterval(function () { $('#feedClock').textContent = new Date().toLocaleTimeString(); }, 1000);
 
+
+  /* ---------- routines + smart TV (simulated; Bridge IR/CEC/network later) ---------- */
+  var R = window.UloRoutines;
+  if (R) {
+    if (!state.tv) state.tv = R.createTvState('android');
+    if (!state.routines || !state.routines.length) state.routines = R.DEFAULT_ROUTINES;
+    state.routines = state.routines.map(function (r) { return R.createRoutine(r); });
+  }
+  function routineCtx() {
+    var d = new Date();
+    return { power:state.power, arm:state.arm, home:state.arm !== 'away',
+      time:String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'),
+      now:d.toISOString() };
+  }
+  function renderTv() {
+    var el = $('#tvScreen'); if (!el || !R) return;
+    var tv = state.tv;
+    el.textContent = tv.power
+      ? '📺 ' + tv.app + ' · Volume ' + (tv.muted ? 'muted' : tv.volume) + ' · Channel ' + tv.channel +
+        ' · ' + tv.input + ' · ' + (tv.playing ? '▶ Playing' : '⏸ Paused') + ' · simulated'
+      : '📺 TV off · simulated';
+    var sel = $('#tvProfile'); if (sel) sel.value = tv.profile;
+    toggleDeviceSilent('tv', tv.power);
+  }
+  function toggleDeviceSilent(id, on) {
+    if (state.devices[id] !== on) { state.devices[id] = on; save(); renderDevices(); }
+  }
+  function runTv(cmd, quiet) {
+    if (!R) return '';
+    var res = R.applyTvCommand(state.tv, cmd);
+    state.tv = res.state; save(); renderTv();
+    if (!quiet) say(res.message);
+    return res.message;
+  }
+  function renderRoutines() {
+    var el = $('#routineChips'); if (!el || !R) return;
+    el.innerHTML = state.routines.map(function (r) {
+      return '<button type="button" data-routine="' + r.id + '" aria-pressed="' + r.enabled + '">' +
+        r.icon + ' ' + r.name + (r.enabled ? '' : ' (off)') + '</button>';
+    }).join('');
+    $$('[data-routine]').forEach(function (b) {
+      b.addEventListener('click', function () { fireRoutines({ type:'manual', routineId:b.dataset.routine }); });
+    });
+    var hist = $('#routineHistory');
+    if (hist) hist.innerHTML = state.routineHistory.slice(0, 5).map(function (h) {
+      return '<li>⚡ ' + h.name + '<small>' + h.time + ' · ' + h.steps + ' steps · simulated</small></li>';
+    }).join('');
+  }
+  function executeRoutinePlan(plan) {
+    var notes = [];
+    plan.steps.forEach(function (a) {
+      if (a.type === 'device' && device(a.device)) toggleDevice(a.device, a.on);
+      else if (a.type === 'scene') runScene(a.scene);
+      else if (a.type === 'tv') notes.push(runTv({ command:a.command, app:a.app, volume:a.volume, channel:a.channel, input:a.input }, true));
+      else if (a.type === 'power_mode') setPower(a.mode);
+      else if (a.type === 'arm') setArm(a.mode);
+      else if (a.type === 'camera') logEvent('📷 Camera watch (routine, simulated)');
+      else if (a.type === 'reminder' || a.type === 'timer' || a.type === 'alarm_clock') {
+        state.reminders.push({ text:a.text || a.type, minutes:a.minutes || 0, at:Date.now() });
+        notes.push('⏰ ' + (a.text || 'Reminder') + (a.minutes ? ' in ' + a.minutes + ' min' : '') + ' (simulated)');
+      }
+      else if (a.type === 'music' || a.type === 'radio') notes.push('🎵 ' + (a.station || a.text || 'Music/radio') + ' (simulated)');
+      else if (a.type === 'delay') notes.push('⏳ Wait ' + (a.seconds || 0) + 's (simulated)');
+      else if (a.text) notes.push(a.text);
+    });
+    state.routineHistory.unshift({ name:plan.name, time:nowTime(), steps:plan.steps.length });
+    state.routineHistory = state.routineHistory.slice(0, 20);
+    save(); renderDevices(); renderRoutines(); renderTv();
+    var status = $('#routineStatus');
+    if (status) status.textContent = '⚡ Routine ran: ' + plan.name + ' · ' + plan.steps.length + ' steps (simulated)';
+    say('⚡ ' + plan.name + (notes.length ? ' — ' + notes.join(' ') : ' done (simulated).'));
+  }
+  function fireRoutines(event) {
+    if (!R) return [];
+    var plans = R.matchingRoutines(state.routines, event, routineCtx());
+    plans.forEach(executeRoutinePlan);
+    return plans;
+  }
+  (function initRoutinesTv() {
+    if (!R || !$('#routineChips')) return;
+    renderRoutines(); renderTv();
+    var remote = [
+      ['⏻ Power','power_toggle'],['🔊 Vol +','volume_up'],['🔉 Vol −','volume_down'],
+      ['🔇 Mute','mute'],['⏭ Channel +','channel_up'],['⏮ Channel −','channel_down'],
+      ['▶ Play','play'],['⏸ Pause','pause'],['⭐ Favourite','favourite'],['⭐ Open favourite','open_favourite'],
+      ['HDMI 1','input:HDMI 1'],['HDMI 2','input:HDMI 2'],['🏠 Home','home'],['↩ Back','back']
+    ];
+    $('#tvRemote').innerHTML = remote.map(function (x) {
+      return '<button type="button" data-tv="' + x[1] + '">' + x[0] + '</button>';
+    }).join('');
+    $('#tvApps').innerHTML = R.TV_APPS.map(function (a) {
+      return '<button type="button" data-tv-app="' + a + '">' + a + '</button>';
+    }).join('');
+    $$('[data-tv]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.dataset.tv;
+        if (v.indexOf('input:') === 0) runTv({ command:'input', input:v.slice(6) });
+        else runTv({ command:v });
+      });
+    });
+    $$('[data-tv-app]').forEach(function (b) {
+      b.addEventListener('click', function () { runTv({ command:'open_app', app:b.dataset.tvApp }); });
+    });
+    $('#tvProfile').addEventListener('change', function () {
+      state.tv.profile = this.value; save(); renderTv();
+      say('📺 TV type set: ' + R.TV_PROFILES[this.value].label + ' (simulated now, Bridge later).');
+    });
+    $('#addRoutineBtn').addEventListener('click', function () {
+      var name = $('#routineName').value.trim();
+      if (!name) { say(t('Type a routine name first.','Abeg type routine name first.')); return; }
+      var r = R.createRoutine({ name:name, icon:'✨', trigger:{ type:'manual' },
+        actions:[{ type:'announce', text:'✨ ' + name + ' routine ran (simulated).' },
+                 { type:'device', device:'light', on:true }] });
+      if (state.routines.some(function (x) { return x.id === r.id; })) r = R.duplicateRoutine(r, state.routines.map(function (x) { return x.id; }));
+      state.routines.push(r); $('#routineName').value = ''; save(); renderRoutines();
+      say('⚡ Routine added: ' + r.name + '. Tap it to test-run.');
+    });
+    // Time routines: check each minute, once per routine per day (local only).
+    var fired = {};
+    setInterval(function () {
+      var d = new Date(), hhmm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      var key = d.toDateString() + ' ' + hhmm;
+      if (fired[key]) return; fired[key] = true;
+      fireRoutines({ type:'time', time:hhmm, day:d.getDay() });
+    }, 30000);
+  })();
+
   /* ---------- Ask Ụlọ ---------- */
   function bubble(text, who) {
     var div = document.createElement('div');
@@ -270,6 +401,9 @@
     try { var n = (+localStorage.getItem('ulo-try-count') || 0) + 1; localStorage.setItem('ulo-try-count', n);
       var tc = $('#tryCount'); if (tc) tc.textContent = pack.tried(n); } catch (e) {}
     var d = p.device ? device(p.device) : null;
+    if (p.intent === 'tv_command') { runTv({ command:p.tvCommand, app:p.app, channel:p.channel, input:p.input }); return; }
+    if (p.intent === 'routine') { var plans = fireRoutines({ type:'manual', routineId:p.routineId });
+      if (!plans.length) say(rl.unknown); return; }
     if (p.intent === 'greeting') return say(rl.hello);
     if (p.intent === 'scene') { runScene(p.scene); return say(sceneReply(p.scene, lang)); }
     if (p.intent === 'energy_status') return say(pack.energy(state.power));
@@ -341,6 +475,7 @@
      gestures.js can never open gate/lock or disarm alarm. */
   function gestureStatus(msg) { var el = $('#gestureStatus'); if (el) el.textContent = msg; }
   function runGestureEvent(event, source) {
+    fireRoutines({ type: event.indexOf('clap') !== -1 ? 'clap' : event.indexOf('tap') !== -1 || event === 'long_press' ? 'tap' : 'gesture', event:event });
     var G = window.UloGestures; if (!G) return;
     var a = G.actionFor(event); if (!a) return;
     gestureStatus(a.label + (source ? ' · ' + source : ''));
@@ -494,7 +629,7 @@
   }
 
   /* ---------- init ---------- */
-  renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa');
+  renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa'); renderRoutines(); renderTv();
   logEvent(t('📷 Gate camera connected (simulated)','📷 Gate kamera don connect (na demo)'));
   say(L().hello);
 })();
