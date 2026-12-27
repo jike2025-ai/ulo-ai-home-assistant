@@ -21,11 +21,11 @@
                on:'To, an kunna ✅', off:'An kashe ✅', unknown:'Yi haƙuri, ban gane ba. Sake gwadawa.', hello:'Sannu! Ta yaya zan taimaka?' },
     pidgin:  { tag:'Na your house. Na your language.', greet:'Welcome home o', scenes:'Wetin you wan run?', fav:'Things wey you dey use pass',
                rooms:'Rooms dem', camera:'Kamera', alarm:'Alarm', ask:'Ask Ụlọ',
-               examples:['put on light','abeg off light','NEPA don go','how far','arm alarm','who dey gate','open Netflix','volume up','prayer time'],
+               examples:['put on light','abeg off light','NEPA don go','how far','arm alarm','who dey gate','open Netflix','volume up','prayer time','Nkechi is calling','my briefing'],
                on:'Correct ✅ e don on:', off:'Correct ✅ e don off:', unknown:'No vex, I no understand that one. Abeg try am again.', hello:'How far! Wetin you wan make I do for you?' },
     english: { tag:'Your Home. Your Language.', greet:'Welcome home', scenes:'Scenes', fav:'Favourites',
                rooms:'Rooms', camera:'Camera', alarm:'Alarm', ask:'Ask Ụlọ',
-               examples:['turn on the light','turn off fan','good night','arm alarm','check camera','open Netflix','volume up','morning briefing'],
+               examples:['turn on the light','turn off fan','good night','arm alarm','check camera','open Netflix','volume up','morning briefing','Nkechi is calling','my briefing'],
                on:'Done ✅', off:'Done, switched off ✅', unknown:'Sorry, I did not understand. Try again.', hello:'Welcome! How can I help?' }
   };
 
@@ -95,7 +95,7 @@
     { id:'generator',    icon:'⛽', name:'Generator' }
   ];
 
-  var state = { lang:'english', power:'nepa', arm:'disarmed', devices:{}, events:[], tv:null, routines:null, routineHistory:[], reminders:[] };
+  var state = { lang:'english', power:'nepa', arm:'disarmed', devices:{}, events:[], tv:null, routines:null, routineHistory:[], reminders:[], assistant:null };
   try {
     var saved = JSON.parse(localStorage.getItem('ulo-simple-app') || '{}');
     if (saved.lang && LANGS[saved.lang]) state.lang = saved.lang;
@@ -104,10 +104,11 @@
     if (saved.tv) state.tv = saved.tv;
     if (saved.routines) state.routines = saved.routines;
     if (saved.routineHistory) state.routineHistory = saved.routineHistory;
+    if (saved.assistant) state.assistant = saved.assistant;
   } catch (e) { /* fresh state */ }
   DEVICES.forEach(function (d) { if (state.devices[d.id] === undefined) state.devices[d.id] = (d.id === 'fridge' || d.id === 'lock'); });
   function save() {
-    try { localStorage.setItem('ulo-simple-app', JSON.stringify({ lang:state.lang, devices:state.devices, arm:state.arm, tv:state.tv, routines:state.routines, routineHistory:state.routineHistory })); } catch (e) {}
+    try { localStorage.setItem('ulo-simple-app', JSON.stringify({ lang:state.lang, devices:state.devices, arm:state.arm, tv:state.tv, routines:state.routines, routineHistory:state.routineHistory, assistant:state.assistant })); } catch (e) {}
   }
   function L() { return LANGS[state.lang] || LANGS.english; }
   function t(en, pcm, lang) { return (lang || state.lang) === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
@@ -383,6 +384,138 @@
     }, 30000);
   })();
 
+  /* ---------- personal assistant: phone pairing, calls, calendar/tasks,
+     reservations and whole-home monitoring (simulated; real pairing via
+     the Ụlọ phone app + Bridge, per-permission opt-in only) ---------- */
+  var PA = window.UloPersonalAssistant;
+  if (PA) state.assistant = PA.createAssistantState(state.assistant || {});
+  var pendingHomeAction = null;
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function renderAssistant() {
+    if (!PA || !$('#assistantStatus')) return;
+    var a = state.assistant;
+    var allowed = PA.PERMISSIONS.filter(function (p) { return a.permissions[p]; })
+      .map(function (p) { return PA.PERMISSION_LABELS[p]; });
+    $('#assistantStatus').textContent = a.paired
+      ? '📱 ' + (a.phoneName || 'My phone') + ' paired by ' + PA.TRANSPORTS[a.transport] +
+        ' (simulated)' + (allowed.length ? ' · Allowed: ' + allowed.join(', ') : ' · No permissions allowed yet') +
+        (a.call ? ' · 📞 ' + a.call.caller + ' is ' + a.call.status : '')
+      : '📱 Phone not paired (simulated). Ụlọ cannot see contacts, calendar, tasks or calls until you pair and allow each one.';
+    var sel = $('#pairTransport'); if (sel) sel.value = a.transport;
+    $('#permissionGrid').innerHTML = PA.PERMISSIONS.map(function (p) {
+      return '<label><input type="checkbox" data-permission="' + p + '"' +
+        (a.permissions[p] ? ' checked' : '') + '> ' + PA.PERMISSION_LABELS[p] + '</label>';
+    }).join('');
+    $$('[data-permission]').forEach(function (box) {
+      box.addEventListener('change', function () {
+        applyAssistantResult(PA.setPermission(state.assistant, box.dataset.permission, box.checked));
+      });
+    });
+    var lists = [];
+    if (a.contacts.length) lists.push('<div class="assistant-list"><strong>👥 Contacts (shared, simulated)</strong>' +
+      a.contacts.map(function (c) { return escapeHtml(c.name) + ' <small>' + escapeHtml(c.relation) + '</small>'; }).join(' · ') + '</div>');
+    if (a.calendar.length) lists.push('<div class="assistant-list"><strong>📅 Calendar (simulated)</strong>' +
+      a.calendar.map(function (e) { return escapeHtml(e.when) + ' — ' + escapeHtml(e.title); }).join('<br>') + '</div>');
+    if (a.tasks.length) lists.push('<div class="assistant-list"><strong>✅ Tasks (simulated)</strong>' +
+      a.tasks.map(function (task) { return (task.done ? '☑️ ' : '⬜ ') + escapeHtml(task.title) + ' <small>' + escapeHtml(task.due) + '</small>'; }).join('<br>') + '</div>');
+    if (a.reservations.length) lists.push('<div class="assistant-list"><strong>🍽️ Reservations</strong>' +
+      a.reservations.map(function (r) { return escapeHtml(r.place) + ' · ' + escapeHtml(r.date) + ' ' + escapeHtml(r.time) +
+        ' <small>simulated — provider confirmation still needed</small>'; }).join('<br>') + '</div>');
+    if (a.permissions.home_monitoring) {
+      var home = PA.evaluateHome(a);
+      lists.push('<div class="assistant-list"><strong>🏠 Home monitoring (simulated sensors)</strong>' +
+        escapeHtml(home.message) + '</div>');
+    }
+    $('#assistantLists').innerHTML = lists.join('');
+    $('#assistantActivity').innerHTML = a.activity.slice(0, 5).map(function (item) {
+      return '<li>' + escapeHtml(item.text) + '<small>personal assistant · simulated</small></li>';
+    }).join('');
+  }
+  function applyAssistantResult(res) {
+    if (!res) return;
+    if (res.state) state.assistant = PA.createAssistantState(res.state);
+    save(); renderAssistant();
+    if (res.message) say(res.message);
+    return res;
+  }
+  function runAssistantAction(action) {
+    if (!PA) return;
+    var a = state.assistant;
+    if (action === 'nkechi_call' || action === 'cooking_hot' ||
+        action === 'shower_left_on' || action === 'briefing' || action === 'reservation') {
+      pendingHomeAction = null;
+      return applyAssistantResult(PA.simulateScenario(a, action));
+    }
+    if (['answer','message_busy','callback_10','decline','end'].indexOf(action) !== -1) {
+      return applyAssistantResult(PA.handleCallAction(a, action));
+    }
+    if (action === 'turn_off_shower' || action === 'turn_off_stove') {
+      if (pendingHomeAction !== action) {
+        pendingHomeAction = action;
+        var first = PA.applyHomeAction(a, action, false);
+        say(first.message + ' Tap the same button again to confirm.');
+        return first;
+      }
+      pendingHomeAction = null;
+      return applyAssistantResult(PA.applyHomeAction(a, action, true));
+    }
+  }
+  (function initAssistant() {
+    if (!PA || !$('#assistantStatus')) return;
+    renderAssistant();
+    $('#pairPhoneBtn').addEventListener('click', function () {
+      var permissions = {};
+      $$('[data-permission]').forEach(function (box) { permissions[box.dataset.permission] = box.checked; });
+      // Friendly demo default: if the owner taps Pair with nothing ticked,
+      // pair only — permissions stay off until they choose them.
+      applyAssistantResult(PA.pairPhone(state.assistant, {
+        transport: $('#pairTransport').value, phoneName:'My phone', permissions:permissions
+      }));
+    });
+    $('#unpairPhoneBtn').addEventListener('click', function () {
+      pendingHomeAction = null;
+      applyAssistantResult(PA.unpairPhone(state.assistant));
+    });
+    $$('[data-assistant]').forEach(function (b) {
+      b.addEventListener('click', function () { runAssistantAction(b.dataset.assistant); });
+    });
+  })();
+  function handlePersonalCommand(raw) {
+    if (!PA) return false;
+    var p = PA.parsePersonalCommand(raw);
+    if (!p) return false;
+    var a = state.assistant;
+    if (p.intent === 'pair_phone') {
+      var permissions = {};
+      $$('[data-permission]').forEach(function (box) { permissions[box.dataset.permission] = box.checked; });
+      applyAssistantResult(PA.pairPhone(a, { transport:$('#pairTransport') ? $('#pairTransport').value : 'bluetooth',
+        phoneName:'My phone', permissions:permissions }));
+    }
+    else if (p.intent === 'unpair_phone') applyAssistantResult(PA.unpairPhone(a));
+    else if (p.intent === 'incoming_call') applyAssistantResult(PA.incomingCall(a, p.caller));
+    else if (p.intent === 'call_action') applyAssistantResult(PA.handleCallAction(a, p.action));
+    else if (p.intent === 'briefing') applyAssistantResult(PA.briefing(a));
+    else if (p.intent === 'add_task') applyAssistantResult(PA.addTask(a, p.title));
+    else if (p.intent === 'reservation_demo') applyAssistantResult(PA.simulateScenario(a, 'reservation'));
+    else if (p.intent === 'cooking_check') applyAssistantResult(PA.simulateScenario(a, 'cooking_hot'));
+    else if (p.intent === 'shower_check') applyAssistantResult(PA.simulateScenario(a, 'shower_left_on'));
+    else if (p.intent === 'home_action') {
+      if (p.confirmed) applyAssistantResult(PA.applyHomeAction(a, p.action, true));
+      else runAssistantAction(p.action);
+    }
+    else if (p.intent === 'home_check') {
+      var home = PA.evaluateHome(a);
+      if (home.state) { state.assistant = PA.createAssistantState(home.state); save(); renderAssistant(); }
+      say(home.message);
+    }
+    else return false;
+    return true;
+  }
+
   /* ---------- Ask Ụlọ ---------- */
   function bubble(text, who) {
     var div = document.createElement('div');
@@ -400,6 +533,7 @@
     var rl = LANGS[lang], pack = replyPack(lang);
     try { var n = (+localStorage.getItem('ulo-try-count') || 0) + 1; localStorage.setItem('ulo-try-count', n);
       var tc = $('#tryCount'); if (tc) tc.textContent = pack.tried(n); } catch (e) {}
+    if (handlePersonalCommand(raw)) return;
     var d = p.device ? device(p.device) : null;
     if (p.intent === 'tv_command') { runTv({ command:p.tvCommand, app:p.app, channel:p.channel, input:p.input }); return; }
     if (p.intent === 'routine') { var plans = fireRoutines({ type:'manual', routineId:p.routineId });
@@ -629,7 +763,7 @@
   }
 
   /* ---------- init ---------- */
-  renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa'); renderRoutines(); renderTv();
+  renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa'); renderRoutines(); renderTv(); renderAssistant();
   logEvent(t('📷 Gate camera connected (simulated)','📷 Gate kamera don connect (na demo)'));
   say(L().hello);
 })();

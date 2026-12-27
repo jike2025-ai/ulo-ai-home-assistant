@@ -45,6 +45,7 @@ node tests/parser.test.js     # parser tests, 5 languages
 node tests/language-detection.test.js  # per-utterance auto-detection
 node tests/gestures.test.js   # gestures, clap/snap, taps, wake word
 node tests/routines.test.js   # routines + smart-TV control
+node tests/personal-assistant.test.js  # phone pairing, calls, home monitoring
 ```
 Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on light` •
 `mepee ụzọ` • `ṣí ìlẹ̀kùn` • `bude kofa` • `NEPA don go` • `ụra ọma` •
@@ -76,6 +77,16 @@ Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on lig
   favourites, picture/sound — simulated now; real via Bridge IR
   learn/blast, HDMI-CEC, Android/Google TV, Samsung, LG and Matter
   where supported (capability honestly labelled per TV type)
+- **Personal assistant (phone pairing)**: pair your phone by
+  Bluetooth/Wi-Fi/app (simulated) and allow only what you choose —
+  contacts, calendar, tasks, incoming calls, message replies,
+  reservations, home monitoring (all opt-in, off by default, cleared on
+  unpair). “Nkechi is calling you — pick the call, reply that you are
+  busy, or call back in 10 minutes?” Calendar + tasks briefing,
+  reservation requests (only “booked” after provider confirmation), and
+  whole-home alerts: cooking temperature/unattended stove, shower left
+  running, smoke, leak, fridge, water tank — Ụlọ asks before switching
+  anything off (docs/PERSONAL_ASSISTANT.md)
 - **Teach Ụlọ**: your phrase → action/device/scene; taught phrases win
 - **Opt-in learning**: activity log + routine suggestions ("you usually fan
   on around 22:00"), local-only storage, forget/clear controls — no covert
@@ -145,7 +156,7 @@ invited as collaborators by the owner via **Settings → Collaborators**.
 > owner chooses an open-source licence later, it will be announced here.
 
 ## Docs
-- [Routines & smart TV](docs/ROUTINES_AND_TV.md) • [Gestures, sound & taps](docs/GESTURES_AND_SOUND.md) • [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
+- [Personal assistant](docs/PERSONAL_ASSISTANT.md) • [Routines & smart TV](docs/ROUTINES_AND_TV.md) • [Gestures, sound & taps](docs/GESTURES_AND_SOUND.md) • [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
 - [Architecture V2 — app, bridge hub, cameras & alarm](docs/ARCHITECTURE_V2.md) • [Architecture](docs/ARCHITECTURE.md) • [Integrations](docs/INTEGRATIONS.md)
 - [MVP Roadmap — phases to a real Play/App Store product](docs/MVP_ROADMAP.md)
 - [Hardware bridge + shopping list](docs/HARDWARE_BRIDGE.md)

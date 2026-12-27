@@ -34,7 +34,7 @@
     </label>
   </header>
 
-  <p class="demo">▶ LIVE DEMO · devices, routines, TV &amp; camera simulated · real control comes with the Ụlọ Bridge</p>
+  <p class="demo">▶ LIVE DEMO · devices, routines, TV, camera &amp; personal assistant simulated · real control comes with the Ụlọ Bridge + phone app</p>
   <button id="installBtn" class="install" hidden>⬇ Install Ụlọ AI on this phone</button>
 
   <main>
@@ -155,6 +155,37 @@
       <div class="chips" id="tvRemote" aria-label="TV remote"></div>
       <div class="chips" id="tvApps" aria-label="TV apps and favourites"></div>
 
+      <h2 id="assistantTitle">📱 Personal Assistant</h2>
+      <p class="hint" id="assistantHint">Pair your phone (simulated Bluetooth/Wi-Fi) and allow only what you want:
+      contacts, calendar, tasks, incoming calls, message replies, reservations and home monitoring.
+      Nothing is read until you pair and switch each permission on. Try: “Nkechi is calling”,
+      “message her I am busy”, “my briefing”, “check the cooking”, “shower check”.</p>
+      <div class="assistant-card" id="assistantStatus" aria-live="polite">📱 Phone not paired (simulated)</div>
+      <div class="row">
+        <select id="pairTransport" aria-label="Phone pairing method">
+          <option value="bluetooth">Bluetooth pairing</option>
+          <option value="wifi">Wi-Fi · same home network</option>
+          <option value="app">Ụlọ phone app</option>
+        </select>
+        <button type="button" id="pairPhoneBtn">📱 Pair phone</button>
+        <button type="button" id="unpairPhoneBtn">Unpair</button>
+      </div>
+      <div class="permission-grid" id="permissionGrid" aria-label="Personal assistant permissions"></div>
+      <div class="chips" id="assistantActions" aria-label="Personal assistant actions">
+        <button type="button" data-assistant="nkechi_call">📞 Simulate Nkechi calling</button>
+        <button type="button" data-assistant="answer">✅ Pick the call</button>
+        <button type="button" data-assistant="message_busy">💬 Reply: I am busy</button>
+        <button type="button" data-assistant="callback_10">⏰ Call back in 10 min</button>
+        <button type="button" data-assistant="briefing">🌅 Calendar + tasks briefing</button>
+        <button type="button" data-assistant="reservation">🍽️ Make reservation</button>
+        <button type="button" data-assistant="cooking_hot">🍳 Cooking temperature alert</button>
+        <button type="button" data-assistant="shower_left_on">🚿 Shower left on</button>
+        <button type="button" data-assistant="turn_off_shower">🚿 Turn shower off</button>
+        <button type="button" data-assistant="turn_off_stove">🍳 Turn stove off</button>
+      </div>
+      <div id="assistantLists" aria-live="polite"></div>
+      <ul class="events" id="assistantActivity" aria-label="Personal assistant activity"></ul>
+
       <h2 id="gestureTitle">🖐️ Gestures, sound &amp; taps</h2>
       <p class="hint" id="gestureHint">Control Ụlọ without talking. Camera/mic are OFF until you tap to start them,
       analysis is local only — nothing is recorded or uploaded. Gestures can never open the gate or disarm the alarm.</p>
@@ -180,6 +211,7 @@
 <script src="assets/js/parser.js"></script>
 <script src="assets/js/gestures.js"></script>
 <script src="assets/js/routines.js"></script>
+<script src="assets/js/personal-assistant.js"></script>
 <script src="assets/js/simple-app.js"></script>
 </body>
 </html>

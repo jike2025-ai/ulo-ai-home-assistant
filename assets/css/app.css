@@ -85,3 +85,14 @@ h1{font-size:28px;margin:14px 0 6px}h2{font-size:17px;margin:24px 0 10px;color:#
 #tvProfile{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 12px;margin-left:8px}
 .tv-screen{margin:14px 0;padding:28px 16px;text-align:center;border-radius:20px;border:1px solid rgba(0,216,255,.45);background:linear-gradient(150deg,rgba(0,216,255,.16),rgba(123,60,255,.2)),#07122e;font-size:18px;font-weight:700;line-height:1.5}
 #routineHistory{margin-top:12px}
+
+.assistant-card{margin:14px 0;padding:18px;border-radius:20px;border:1px solid rgba(0,216,255,.45);background:linear-gradient(150deg,rgba(0,216,255,.14),rgba(255,154,46,.14)),var(--card);font-weight:700;line-height:1.55}
+#pairTransport{flex:1;min-width:150px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:15px}
+.permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.permission-grid label{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;color:#dbe6ff}
+.permission-grid input{width:20px;height:20px;accent-color:var(--cyan)}
+#assistantLists{display:grid;gap:10px;margin:12px 0}
+#assistantLists .assistant-list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;line-height:1.55}
+#assistantLists strong{display:block;margin-bottom:4px}
+#assistantLists small{color:var(--muted)}
+#assistantActivity{margin-top:12px}
