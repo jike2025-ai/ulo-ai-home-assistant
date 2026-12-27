@@ -112,6 +112,177 @@
   }
   function L() { return LANGS[state.lang] || LANGS.english; }
   function t(en, pcm, lang) { return (lang || state.lang) === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
+  /* ---------- accounts, profile, settings & self-learning ----------
+     Local-first simulation (accounts.js): email signup/login with salted
+     PBKDF2 password hashes, temporary guest, member profile/settings and
+     opt-in learning. Real server accounts arrive in Phase 2.3. */
+  var AC = window.UloAccounts;
+  var accountStore = AC ? AC.createStore({}) : null;
+  try {
+    if (AC) accountStore = AC.createStore(JSON.parse(localStorage.getItem('ulo-accounts-v1') || '{}'));
+  } catch (e) { /* fresh account store */ }
+  function saveAccounts() {
+    try { localStorage.setItem('ulo-accounts-v1', JSON.stringify(accountStore)); } catch (e) {}
+  }
+  function accountStatus() { return AC ? AC.sessionStatus(accountStore) : { signedIn:false }; }
+  function requireMember(capability) {
+    if (!AC) return true;
+    if (AC.can(accountStore, capability)) return true;
+    say(AC.gateMessage(capability));
+    show('profile');
+    return false;
+  }
+  function recordLearning(event) {
+    if (!AC) return;
+    var res = AC.recordInteraction(accountStore, event);
+    if (res.learned) { accountStore = res.store; saveAccounts(); renderAccount(); }
+  }
+  function applyAccountResult(res, goHome) {
+    if (!res) return;
+    accountStore = res.store; saveAccounts(); renderAccount();
+    var el = $('#accountStatus'); if (el) el.textContent = res.message || '';
+    if (res.message) say(res.message);
+    if (res.ok && res.user) {
+      state.lang = res.user.settings.language; save(); renderLang();
+    }
+    if (res.ok && goHome) show('home');
+  }
+  function renderAccount() {
+    if (!AC || !$('#accountChip')) return;
+    var st = accountStatus();
+    var chip = $('#accountChip');
+    $('#authPanel').hidden = st.signedIn;
+    $('#memberPanel').hidden = !(st.signedIn && st.role === 'member');
+    $('#guestPanelActive').hidden = !(st.signedIn && st.role === 'guest');
+    if (!st.signedIn) {
+      chip.textContent = st.expired ? '👤 Session ended — sign in / create account'
+        : '👤 Sign in / Create account / Guest';
+      if (st.expired && st.message) $('#accountStatus').textContent = st.message;
+      return;
+    }
+    if (st.role === 'guest') {
+      var mins = Math.max(0, Math.round((st.msLeft || 0) / 60000));
+      chip.textContent = '👤 Guest · basic access · ' + mins + ' min left — tap for full access';
+      $('#guestExpiry').textContent = 'Temporary session · about ' + mins + ' minutes left';
+      return;
+    }
+    var u = st.user, p = u.profile, s = u.settings;
+    chip.textContent = '👤 ' + p.displayName + ' · Member · ' + p.homeName;
+    var avatar = $('#profileAvatar');
+    avatar.textContent = p.avatarInitials; avatar.style.background = p.avatarColor;
+    $('#profileName').textContent = p.displayName;
+    $('#profileEmail').textContent = u.email + ' · ' + p.homeName +
+      (p.city ? ' · ' + p.city : '');
+    $('#pfDisplayName').value = p.displayName;
+    $('#pfPreferredName').value = p.preferredName;
+    $('#pfHomeName').value = p.homeName;
+    $('#pfCity').value = p.city;
+    $('#pfRole').value = p.householdRole;
+    $('#pfLanguage').value = p.language;
+    $('#pfAvatarColor').value = p.avatarColor;
+    $('#setVoiceReplies').checked = s.voiceReplies;
+    $('#setWakeWord').checked = s.wakeWord;
+    $('#setNotifications').checked = s.notifications;
+    $('#setLearning').checked = s.learningEnabled;
+    $('#setRoutineSuggestions').checked = s.routineSuggestions;
+    $('#setPersonalization').checked = s.personalization;
+    $('#setQuietHours').value = s.quietHours;
+    $('#setTempUnit').value = s.temperatureUnit;
+    var ins = AC.learningInsights(u);
+    $('#learningSummary').textContent = s.learningEnabled
+      ? '🧠 Learning ON for ' + p.preferredName + ': ' + ins.interactions +
+        ' interactions' + (ins.topLanguage ? ' · mostly ' + ins.topLanguage.key : '') +
+        (ins.topDevice ? ' · favourite device ' + ins.topDevice.key : '') +
+        ' · ' + ins.taughtPhrases + ' taught phrase(s). Counts only, on this device.'
+      : '🧠 Learning is OFF. Switch it on in Settings and Ụlọ will learn your ' +
+        'language, favourite devices, scenes and active hours — tied to your profile.';
+    $('#learningSuggestions').innerHTML = (s.routineSuggestions ? ins.suggestions : [])
+      .map(function (x) { return '<li>💡 ' + escapeHtml(x) + '</li>'; }).join('');
+    $('#taughtList').innerHTML = u.learning.taughtPhrases.map(function (x) {
+      return '<li>“' + escapeHtml(x.phrase) + '” → ' + escapeHtml(x.action) +
+        '<small>taught phrase · ' + escapeHtml(x.language) + '</small></li>';
+    }).join('');
+  }
+  function initAccounts() {
+    if (!AC || !$('#accountChip')) return;
+    $('#accountChip').addEventListener('click', function () { show('profile'); });
+    $$('[data-auth-tab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('[data-auth-tab]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        $('#loginForm').hidden = b.dataset.authTab !== 'login';
+        $('#signupForm').hidden = b.dataset.authTab !== 'signup';
+        $('#guestPanel').hidden = b.dataset.authTab !== 'guest';
+      });
+    });
+    $('#signupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      AC.register(accountStore, { name:$('#signupName').value,
+        email:$('#signupEmail').value, password:$('#signupPassword').value,
+        language:$('#signupLanguage').value, city:$('#signupCity').value,
+        learningEnabled:$('#signupLearning').checked })
+        .then(function (res) { $('#signupPassword').value = ''; applyAccountResult(res, true); });
+    });
+    $('#loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      AC.login(accountStore, { email:$('#loginEmail').value,
+        password:$('#loginPassword').value })
+        .then(function (res) { $('#loginPassword').value = ''; applyAccountResult(res, true); });
+    });
+    $('#guestBtn').addEventListener('click', function () {
+      applyAccountResult(AC.startGuest(accountStore), true);
+    });
+    $('#guestEndBtn').addEventListener('click', function () {
+      applyAccountResult(AC.logout(accountStore), false);
+    });
+    $('#guestUpgradeBtn').addEventListener('click', function () {
+      applyAccountResult(AC.logout(accountStore), false);
+      $$('[data-auth-tab]').forEach(function (x) {
+        if (x.dataset.authTab === 'signup') x.click();
+      });
+    });
+    $('#profileForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      applyAccountResult(AC.updateProfile(accountStore, {
+        displayName:$('#pfDisplayName').value, preferredName:$('#pfPreferredName').value,
+        homeName:$('#pfHomeName').value, city:$('#pfCity').value,
+        householdRole:$('#pfRole').value, language:$('#pfLanguage').value,
+        avatarColor:$('#pfAvatarColor').value }), false);
+    });
+    $('#saveSettingsBtn').addEventListener('click', function () {
+      applyAccountResult(AC.updateSettings(accountStore, {
+        voiceReplies:$('#setVoiceReplies').checked, wakeWord:$('#setWakeWord').checked,
+        notifications:$('#setNotifications').checked,
+        learningEnabled:$('#setLearning').checked,
+        routineSuggestions:$('#setRoutineSuggestions').checked,
+        personalization:$('#setPersonalization').checked,
+        quietHours:$('#setQuietHours').value, temperatureUnit:$('#setTempUnit').value }), false);
+    });
+    $('#teachBtn').addEventListener('click', function () {
+      var res = AC.teachPhrase(accountStore, { phrase:$('#teachPhrase').value,
+        action:$('#teachAction').value });
+      if (res.ok) { $('#teachPhrase').value = ''; $('#teachAction').value = ''; }
+      applyAccountResult(res, false);
+    });
+    $('#forgetBtn').addEventListener('click', function () {
+      applyAccountResult(AC.forgetLearning(accountStore), false);
+    });
+    $('#changePasswordBtn').addEventListener('click', function () {
+      AC.changePassword(accountStore, { currentPassword:$('#curPassword').value,
+        newPassword:$('#newPassword').value }).then(function (res) {
+        $('#curPassword').value = ''; $('#newPassword').value = '';
+        applyAccountResult(res, false);
+      });
+    });
+    $('#signOutBtn').addEventListener('click', function () {
+      applyAccountResult(AC.logout(accountStore), false);
+    });
+    $('#deleteAccountBtn').addEventListener('click', function () {
+      if (!window.confirm('Delete your account, profile and learning from this device?')) return;
+      AC.deleteAccount(accountStore, { password:$('#curPassword').value })
+        .then(function (res) { $('#curPassword').value = ''; applyAccountResult(res, false); });
+    });
+    renderAccount();
+  }
   function device(id) { return DEVICES.filter(function (d) { return d.id === id; })[0]; }
   function nowTime() { return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
 
@@ -205,7 +376,7 @@
     state.arm = mode; renderArm();
     logEvent(mode === 'disarmed' ? t('🔓 Alarm disarmed','🔓 Alarm don off') : t('🛡️ Alarm armed (','🛡️ Alarm don set (') + mode + ')');
   }
-  $$('[data-arm]').forEach(function (b) { b.addEventListener('click', function () { setArm(b.dataset.arm); }); });
+  $$('[data-arm]').forEach(function (b) { b.addEventListener('click', function () { if (requireMember('alarm_control')) setArm(b.dataset.arm); }); });
 
   var alertActive = false;
   function cameraEvent(kind) {
@@ -365,6 +536,7 @@
       say('📺 TV type set: ' + R.TV_PROFILES[this.value].label + ' (simulated now, Bridge later).');
     });
     $('#addRoutineBtn').addEventListener('click', function () {
+      if (!requireMember('routines_create')) return;
       var name = $('#routineName').value.trim();
       if (!name) { say(t('Type a routine name first.','Abeg type routine name first.')); return; }
       var r = R.createRoutine({ name:name, icon:'✨', trigger:{ type:'manual' },
@@ -468,6 +640,7 @@
     if (!PA || !$('#assistantStatus')) return;
     renderAssistant();
     $('#pairPhoneBtn').addEventListener('click', function () {
+      if (!requireMember('phone_pairing')) return;
       var permissions = {};
       $$('[data-permission]').forEach(function (box) { permissions[box.dataset.permission] = box.checked; });
       // Friendly demo default: if the owner taps Pair with nothing ticked,
@@ -488,6 +661,7 @@
     if (!PA) return false;
     var p = PA.parsePersonalCommand(raw);
     if (!p) return false;
+    if (!requireMember('personal_assistant')) return true;
     var a = state.assistant;
     if (p.intent === 'pair_phone') {
       var permissions = {};
@@ -533,6 +707,7 @@
     var rl = LANGS[lang], pack = replyPack(lang);
     try { var n = (+localStorage.getItem('ulo-try-count') || 0) + 1; localStorage.setItem('ulo-try-count', n);
       var tc = $('#tryCount'); if (tc) tc.textContent = pack.tried(n); } catch (e) {}
+    recordLearning({ language: lang, device: p.device || null, scene: p.scene || null });
     if (handlePersonalCommand(raw)) return;
     var d = p.device ? device(p.device) : null;
     if (p.intent === 'tv_command') { runTv({ command:p.tvCommand, app:p.app, channel:p.channel, input:p.input }); return; }
@@ -542,7 +717,7 @@
     if (p.intent === 'scene') { runScene(p.scene); return say(sceneReply(p.scene, lang)); }
     if (p.intent === 'energy_status') return say(pack.energy(state.power));
     if (p.intent === 'arm_alarm') { setArm('away'); return say(pack.armed); }
-    if (p.intent === 'disarm_alarm') { setArm('disarmed'); clearAlert(t('🔓 Alarm disarmed by voice (app-confirmed in real home)','🔓 Na voice off alarm (for real house, app go confirm am)')); return say(pack.disarmed); }
+    if (p.intent === 'disarm_alarm') { if (!requireMember('alarm_control')) return; setArm('disarmed'); clearAlert(t('🔓 Alarm disarmed by voice (app-confirmed in real home)','🔓 Na voice off alarm (for real house, app go confirm am)')); return say(pack.disarmed); }
     if (p.intent === 'camera_status') { show('camera'); return say(alertActive ? pack.cameraAlert : pack.cameraClear); }
     if ((p.intent === 'turn_on' || p.intent === 'turn_off') && d) {
       toggleDevice(d.id, p.intent === 'turn_on');
@@ -576,7 +751,7 @@
     var l = L();
     $('#langSelect').value = state.lang;
     $('#tagline').textContent = l.tag;
-    $('#greeting').textContent = l.greet;
+    $('#greeting').textContent = AC ? AC.personalGreeting(accountStore, l.greet) : l.greet;
     $('#scenesTitle').textContent = l.scenes;
     $('#favTitle').textContent = l.fav;
     $('#roomsTitle').textContent = l.rooms;
@@ -590,7 +765,7 @@
       b.addEventListener('click', function () { handleCommand(b.dataset.example); });
     });
     var nav = $$('.bottomnav small');
-    if (nav.length === 4) { nav[0].textContent = t('Home','House'); nav[1].textContent = t('Rooms','Rooms dem'); nav[2].textContent = t('Camera','Kamera'); nav[3].textContent = t('Ask Ụlọ','Ask Ụlọ'); }
+    if (nav.length === 5) { nav[0].textContent = t('Home','House'); nav[1].textContent = t('Rooms','Rooms dem'); nav[2].textContent = t('Camera','Kamera'); nav[3].textContent = t('Ask Ụlọ','Ask Ụlọ'); nav[4].textContent = t('Profile','Profile'); }
     $('#sendBtn').textContent = t('Send','Send am');
     $('#cmdInput').placeholder = state.lang === 'pidgin' ? 'Try am: put on light' : 'Try: gbanye ọkụ';
     $('#askHint').textContent = t('Talk to Ụlọ in any language — Igbo, Yoruba, Hausa, Pidgin or English. Ụlọ detects it and replies in the same language, whatever your selected default is.','Talk any language — Igbo, Yoruba, Hausa, Pidgin abi English. Ụlọ go detect am, reply you for the same language, no matter wetin you select as default.');
@@ -763,7 +938,7 @@
   }
 
   /* ---------- init ---------- */
-  renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa'); renderRoutines(); renderTv(); renderAssistant();
+  initAccounts(); renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa'); renderRoutines(); renderTv(); renderAssistant(); renderAccount();
   logEvent(t('📷 Gate camera connected (simulated)','📷 Gate kamera don connect (na demo)'));
   say(L().hello);
 })();

@@ -30,7 +30,10 @@ each person (with permission) the way a good house help learns the house.
 
 **📱 Simple app (installable PWA): https://jike2025-ai.github.io/ulo-ai-home-assistant/app.html**
 
-Home · Rooms · Camera · Ask Ụlọ — big tiles, language selector on top,
+Home · Rooms · Camera · Ask Ụlọ · Profile — big tiles, language selector on top,
+email sign-up/sign-in, temporary guest mode, user profile, settings and
+opt-in self-learning tied to your account (local-first simulation; see
+[Accounts & Profile](docs/ACCOUNTS_AND_PROFILE.md)),
 simulated gate camera with arm/disarm and intruder alert. Add it to your
 home screen; Play Store / App Store builds come later via Capacitor
 (see [Architecture V2](docs/ARCHITECTURE_V2.md)).
@@ -46,6 +49,7 @@ node tests/language-detection.test.js  # per-utterance auto-detection
 node tests/gestures.test.js   # gestures, clap/snap, taps, wake word
 node tests/routines.test.js   # routines + smart-TV control
 node tests/personal-assistant.test.js  # phone pairing, calls, home monitoring
+node tests/accounts.test.js   # signup/login/guest, profile, settings, learning
 ```
 Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on light` •
 `mepee ụzọ` • `ṣí ìlẹ̀kùn` • `bude kofa` • `NEPA don go` • `ụra ọma` •
