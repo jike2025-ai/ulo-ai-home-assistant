@@ -43,6 +43,7 @@ cd ulo-ai-home-assistant
 python3 -m http.server 8000   # then open http://localhost:8000
 node tests/parser.test.js     # parser tests, 5 languages
 node tests/language-detection.test.js  # per-utterance auto-detection
+node tests/gestures.test.js   # gestures, clap/snap, taps, wake word
 ```
 Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on light` •
 `mepee ụzọ` • `ṣí ìlẹ̀kùn` • `bude kofa` • `NEPA don go` • `ụra ọma` •
@@ -56,6 +57,11 @@ Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on lig
   the UI/default only; localized greetings/replies/examples,
   speech-language hints (ig-NG / yo-NG / ha-NG / en-NG), diacritics
   optional, code-switching OK
+- **Gestures, sound & taps**: hand poses (open palm/fist/thumbs-up/peace/
+  point), real opt-in camera wave/swipe gestures, clap/snap + double
+  clap/snap via opt-in mic, tap/double/triple/long-press pad, and the
+  “Ụlọ …” wake keyword — all local-only, nothing recorded, and never
+  able to open the gate or disarm the alarm (docs/GESTURES_AND_SOUND.md)
 - **Teach Ụlọ**: your phrase → action/device/scene; taught phrases win
 - **Opt-in learning**: activity log + routine suggestions ("you usually fan
   on around 22:00"), local-only storage, forget/clear controls — no covert
@@ -125,7 +131,7 @@ invited as collaborators by the owner via **Settings → Collaborators**.
 > owner chooses an open-source licence later, it will be announced here.
 
 ## Docs
-- [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
+- [Gestures, sound & taps](docs/GESTURES_AND_SOUND.md) • [Languages](docs/LANGUAGES.md) • [Learning & privacy](docs/LEARNING_AND_PRIVACY.md)
 - [Architecture V2 — app, bridge hub, cameras & alarm](docs/ARCHITECTURE_V2.md) • [Architecture](docs/ARCHITECTURE.md) • [Integrations](docs/INTEGRATIONS.md)
 - [MVP Roadmap — phases to a real Play/App Store product](docs/MVP_ROADMAP.md)
 - [Hardware bridge + shopping list](docs/HARDWARE_BRIDGE.md)

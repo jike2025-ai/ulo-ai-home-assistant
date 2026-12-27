@@ -126,6 +126,19 @@
       · <a href="mailto:cybertechxengineering@gmail.com?subject=%E1%BB%A4l%E1%BB%8D%20AI%20feedback">Email feedback</a><br>
       No tracking: this demo counts tries only on your own device and sends nothing anywhere. Feedback is voluntary.</p>
       <p class="hint" id="askHint">Talk to Ụlọ in your language. In the real home, this brain lives in the Ụlọ Bridge.</p>
+
+      <h2 id="gestureTitle">🖐️ Gestures, sound &amp; taps</h2>
+      <p class="hint" id="gestureHint">Control Ụlọ without talking. Camera/mic are OFF until you tap to start them,
+      analysis is local only — nothing is recorded or uploaded. Gestures can never open the gate or disarm the alarm.</p>
+      <div class="row big">
+        <button type="button" id="gestureCamBtn">📷 Start camera gestures</button>
+        <button type="button" id="gestureMicBtn">🎤 Start clap/snap</button>
+        <button type="button" id="wakeBtn">🎙️ Listen for “Ụlọ”</button>
+      </div>
+      <video id="gestureVideo" playsinline muted hidden aria-label="Camera gesture preview (local only)"></video>
+      <p class="hint" id="gestureStatus" aria-live="polite">Gestures ready — try a simulated one, tap the pad, or start camera/mic.</p>
+      <button type="button" id="tapPad">👆 Tap pad — tap, double-tap, triple-tap or long-press me</button>
+      <div class="chips" id="gestureSimChips" aria-label="Simulated gestures and sounds"></div>
     </section>
   </main>
 
@@ -137,6 +150,7 @@
   </nav>
 </div>
 <script src="assets/js/parser.js"></script>
+<script src="assets/js/gestures.js"></script>
 <script src="assets/js/simple-app.js"></script>
 </body>
 </html>

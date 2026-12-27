@@ -335,6 +335,150 @@
   }
   $('#langSelect').addEventListener('change', function () { state.lang = this.value; renderLang(); say(L().hello); });
 
+  /* ---------- gestures, sound keywords & taps ----------
+     Opt-in only: camera/mic start from their own buttons, analysis is
+     local/in-memory, nothing recorded or uploaded. Action map in
+     gestures.js can never open gate/lock or disarm alarm. */
+  function gestureStatus(msg) { var el = $('#gestureStatus'); if (el) el.textContent = msg; }
+  function runGestureEvent(event, source) {
+    var G = window.UloGestures; if (!G) return;
+    var a = G.actionFor(event); if (!a) return;
+    gestureStatus(a.label + (source ? ' · ' + source : ''));
+    if (a.type === 'toggle') {
+      var on = toggleDevice(a.device); var d = device(a.device);
+      say(a.label + ' — ' + d.icon + ' ' + d.name + ' ' + (on ? 'ON' : 'OFF'));
+    } else if (a.type === 'scene') { runScene(a.scene); say(a.label + ' — ' + sceneReply(a.scene)); }
+    else if (a.type === 'camera') { show('camera'); say(a.label); }
+    else if (a.type === 'greeting') { say(L().hello); }
+  }
+  (function initGestures() {
+    var G = window.UloGestures; if (!G || !$('#tapPad')) return;
+    // simulated pose/sound/motion chips (real camera/mic below)
+    var sims = ['open_palm','fist','thumbs_up','peace','point','wave','clap','double_clap','snap'];
+    $('#gestureSimChips').innerHTML = sims.map(function (e) {
+      return '<button type="button" data-gesture="' + e + '">' + G.ACTIONS[e].label + '</button>';
+    }).join('');
+    $$('[data-gesture]').forEach(function (b) {
+      b.addEventListener('click', function () { runGestureEvent(b.dataset.gesture, t('simulated','na simulation')); });
+    });
+    // tap pad: single/double/triple/long-press
+    var taps = new G.TapPatternRecognizer({ onPattern: function (p) { runGestureEvent(p, 'tap pad'); } });
+    var downAt = 0, longFired = false;
+    $('#tapPad').addEventListener('pointerdown', function () { downAt = Date.now(); longFired = false; });
+    $('#tapPad').addEventListener('pointerup', function () {
+      var dur = Date.now() - downAt;
+      if (taps.press(dur)) { longFired = true; return; }
+      if (!longFired) taps.tap();
+    });
+    // real camera motion gestures (frame differencing, local only)
+    var camStream = null, camTimer = null;
+    $('#gestureCamBtn').addEventListener('click', function () {
+      var btn = this, video = $('#gestureVideo');
+      if (camStream) {
+        camStream.getTracks().forEach(function (tr) { tr.stop(); }); camStream = null;
+        clearInterval(camTimer); video.hidden = true;
+        btn.textContent = '📷 Start camera gestures';
+        gestureStatus(t('Camera gestures off. Nothing was recorded.','Kamera gesture don off. We no record anything.'));
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        gestureStatus(t('Camera not available in this browser — simulated gestures still work.','Kamera no dey this browser — simulated gesture still dey work.')); return;
+      }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 240 }, audio: false })
+        .then(function (stream) {
+          camStream = stream; video.srcObject = stream; video.hidden = false;
+          video.play(); btn.textContent = '⏹️ Stop camera gestures';
+          gestureStatus(t('Camera on (local only). Wave or swipe your hand…','Kamera don on (na only here). Wave abi swipe your hand…'));
+          var canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 48;
+          var ctx = canvas.getContext('2d', { willReadFrequently: true });
+          var prev = null, points = [], lastFire = 0;
+          camTimer = setInterval(function () {
+            if (!camStream || video.readyState < 2) return;
+            ctx.drawImage(video, 0, 0, 64, 48);
+            var img = ctx.getImageData(0, 0, 64, 48).data, sx = 0, sy = 0, count = 0;
+            if (prev) {
+              for (var y = 0; y < 48; y++) for (var x = 0; x < 64; x++) {
+                var i = (y * 64 + x) * 4;
+                if (Math.abs(img[i] - prev[i]) + Math.abs(img[i + 1] - prev[i + 1]) > 90) { sx += x; sy += y; count++; }
+              }
+            }
+            prev = img;
+            if (count > 40) {
+              points.push({ x: 1 - (sx / count) / 64, y: (sy / count) / 48, t: Date.now() });
+              if (points.length > 14) points.shift();
+              var g = G.classifyMotionGesture(points);
+              if (g && Date.now() - lastFire > 1800) { lastFire = Date.now(); points = []; runGestureEvent(g, t('camera','kamera')); }
+            } else if (points.length && Date.now() - points[points.length - 1].t > 900) points = [];
+          }, 120);
+        })
+        .catch(function () { gestureStatus(t('Camera permission denied — simulated gestures still work.','Kamera permission no gree — simulated gesture still dey work.')); });
+    });
+    // real clap/snap (mic level + centroid, local only, no recording)
+    var micStream = null, micTimer = null, audioCtx = null;
+    $('#gestureMicBtn').addEventListener('click', function () {
+      var btn = this;
+      if (micStream) {
+        micStream.getTracks().forEach(function (tr) { tr.stop(); }); micStream = null;
+        clearInterval(micTimer); if (audioCtx) audioCtx.close();
+        btn.textContent = '🎤 Start clap/snap';
+        gestureStatus(t('Clap/snap listening off. Nothing was recorded.','Clap/snap don off. We no record anything.'));
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        gestureStatus(t('Mic not available in this browser — simulated clap/snap still work.','Mic no dey this browser — simulated clap/snap still dey work.')); return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+        .then(function (stream) {
+          micStream = stream; btn.textContent = '⏹️ Stop clap/snap';
+          gestureStatus(t('Listening for clap/snap (local only)…','I dey listen for clap/snap (na only here)…'));
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          var analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048;
+          audioCtx.createMediaStreamSource(stream).connect(analyser);
+          var freq = new Uint8Array(analyser.frequencyBinCount), frames = [], lastFire = 0;
+          micTimer = setInterval(function () {
+            analyser.getByteFrequencyData(freq);
+            var sum = 0, weighted = 0;
+            for (var i = 0; i < freq.length; i++) { sum += freq[i]; weighted += freq[i] * i; }
+            var level = Math.min(1, (sum / freq.length) / 90);
+            var centroid = sum ? (weighted / sum) * (audioCtx.sampleRate / 2) / freq.length : 0;
+            frames.push({ t: Date.now(), level: level, centroid: centroid });
+            frames = frames.filter(function (f) { return Date.now() - f.t < 1600; });
+            var events = G.detectSoundEvents(frames.map(function (f) {
+              return { t: f.t - frames[0].t, level: f.level, centroid: f.centroid };
+            }));
+            // wait for a possible second burst before firing a single
+            var ev = events[events.length - 1];
+            if (ev && Date.now() - lastFire > 1400 &&
+                (ev.event.indexOf('double') === 0 || Date.now() - frames[0].t - ev.t > 750)) {
+              lastFire = Date.now(); frames = []; runGestureEvent(ev.event, 'mic');
+            }
+          }, 40);
+        })
+        .catch(function () { gestureStatus(t('Mic permission denied — simulated clap/snap still work.','Mic permission no gree — simulated clap/snap still dey work.')); });
+    });
+    // wake keyword: opt-in continuous listening for “Ụlọ …”
+    var wakeRec = null;
+    $('#wakeBtn').addEventListener('click', function () {
+      var btn = this, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (wakeRec) { wakeRec.stop(); wakeRec = null; btn.textContent = '🎙️ Listen for “Ụlọ”';
+        gestureStatus(t('Wake-word listening off.','Wake-word listening don off.')); return; }
+      if (!SR) { gestureStatus(replyPack(state.lang).micError); return; }
+      wakeRec = new SR(); wakeRec.continuous = true; wakeRec.interimResults = false;
+      wakeRec.lang = { igbo:'ig-NG', yoruba:'yo-NG', hausa:'ha-NG', pidgin:'en-NG', english:'en-NG' }[state.lang];
+      wakeRec.onresult = function (e) {
+        var text = e.results[e.results.length - 1][0].transcript;
+        var w = G.detectWakeWord(text);
+        if (!w.woke) return;
+        if (w.command) handleCommand(w.command);
+        else say(t('👂 I dey hear you — wetin you wan make I do?','👂 I dey hear you — wetin you wan make I do?'));
+      };
+      wakeRec.onerror = function () { gestureStatus(replyPack(state.lang).noHear); };
+      wakeRec.onend = function () { if (wakeRec) { try { wakeRec.start(); } catch (e) {} } };
+      wakeRec.start(); btn.textContent = '⏹️ Stop wake-word listening';
+      gestureStatus(t('Listening for “Ụlọ …” — say e.g. “Ụlọ, put on light”.','I dey listen for “Ụlọ …” — talk like “Ụlọ, put on light”.'));
+    });
+  })();
+
   /* ---------- PWA ---------- */
   var deferredInstall = null;
   window.addEventListener('beforeinstallprompt', function (e) {

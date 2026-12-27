@@ -76,3 +76,7 @@ h1{font-size:28px;margin:14px 0 6px}h2{font-size:17px;margin:24px 0 10px;color:#
 .bottomnav button.active{color:var(--text);background:rgba(0,216,255,.12)}
 .bottomnav em{position:absolute;top:2px;right:calc(50% - 24px);width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:12px;line-height:18px}
 @media(min-width:700px){.phone{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+#gestureVideo{width:100%;border-radius:18px;border:1px solid var(--line);margin-top:12px;transform:scaleX(-1)}
+#tapPad{width:100%;margin-top:12px;padding:26px 16px;border-radius:20px;border:2px dashed rgba(0,216,255,.55);background:linear-gradient(160deg,rgba(0,216,255,.12),rgba(123,60,255,.14)),var(--card);color:var(--text);font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tapPad:active{border-color:var(--amber);transform:scale(.99)}
+#gestureSimChips{margin-top:12px}
