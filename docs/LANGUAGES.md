@@ -2,9 +2,29 @@
 
 Ụlọ AI is **not Igbo-only**. Nigeria's three major languages plus Pidgin and
 Nigerian English are all first-class. Each household member selects their own
-preferred language in the app (persisted per profile); greetings, replies,
-example phrases and the speech-recognition language hint follow that choice.
-Code-switching is expected and handled: "abeg gbanye ọkụ", "how far, tan ina".
+preferred language in the app (persisted per profile); the UI, example
+phrases and the speech-recognition language hint follow that choice.
+
+**Replies auto-detect per utterance.** The selected language is only a
+default: Ụlọ detects the language of what the person actually said —
+Igbo, Yoruba, Hausa, Pidgin or English — and replies in that same language,
+whatever the setting says. Select Pidgin but speak English, the reply is
+English; select Igbo but speak Yoruba, the reply is Yoruba; switch back to
+Pidgin in the next breath and the reply switches back too. Detection runs
+fresh on every utterance and never rewrites the saved default. Only a truly
+ambiguous utterance (shared words like "light", "fan", "open gate") falls
+back to the selected language, and a household-taught phrase keeps its
+taught language. Code-switching is expected: the dominant language of the
+utterance wins ("abeg gbanye ọkụ" replies in Igbo).
+
+Implementation: `detectLanguage()` in `assets/js/parser.js` scores
+language markers (diacritics optional) and `parseCommand()` returns the
+reply language plus `detectedLanguage` / `languageSource`
+(`detected` | `preferred` | `learned`). Both the demo and the simple app
+reply from that detected language. Note the browser speech recognizer
+still needs a language hint before transcription, so voice input uses the
+selected language as its hint; detection then applies to the transcript.
+Trained ASR language ID arrives with the speech roadmap below.
 
 ## Seed phrasebook (parser + data/intents.json)
 | Intent | Igbo | Yoruba | Hausa | Pidgin |

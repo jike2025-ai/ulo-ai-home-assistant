@@ -54,7 +54,16 @@ const LANGS={
   placeholder:'Try: turn on the light • open the gate • good evening',
   examples:['turn on the light','turn off the fan','open the gate','good evening','good night','movie night']}
 };
-const L=()=>LANGS[profile.language]||LANGS.igbo;
+const L=(lang)=>LANGS[lang]||LANGS[profile.language]||LANGS.igbo;
+/* Replies follow the language detected in each utterance, overriding the
+   selected default for that reply only (see parser.js detectLanguage). */
+const REPLY={
+ igbo:{nepaGo:'Ọkụ agaa 😅 Echegbula — inverter arụọla ọrụ. Agbanyụọla m AC na TV ka batrị dịgide.',nepaCome:'NEPA abịa! ⚡ Ọkụ alọghachila, inverter na-achaji.',gen:f=>'Ụdị generator ⛽ Ibu ndị dị mkpa naanị. Mmanụ bụ '+f+'%.',movie:'Ihe nkiri abalị 🎬 Nwee obi ụtọ!',energy:(a,b,c,d)=>`Prepaid ₦${a} • Inverter ${b}% • Mmanụ generator ${c}% • Isi iyi: ${d}.`,tried:n=>'Iwu ị nwara na ngwaọrụ a: '+n+' (a na-agụ ya naanị ebe a, anaghị eziga ya ebe ọ bụla)',mic:'🎤 Voice adịghị na browser a. Dee iwu gị.',noHear:'🎤 Anụghị m nke ọma. Nwaa ọzọ, ma ọ bụ dee ya.'},
+ yoruba:{nepaGo:'Iná ti lọ 😅 Má ṣe àníyàn — inverter ti bẹ̀rẹ̀. Mo ti pa AC àti TV kí bátírì lè pẹ́.',nepaCome:'Iná ti dé! ⚡ A ti padà sí iná ìjọba, inverter ń gba agbára.',gen:f=>'Ìpò generator ⛽ Àwọn ẹrù pàtàkì nìkan. Epo jẹ́ '+f+'%.',movie:'Àkókò fíìmù 🎬 Gbádùn!',energy:(a,b,c,d)=>`Prepaid ₦${a} • Inverter ${b}% • Epo generator ${c}% • Orísun: ${d}.`,tried:n=>'Àwọn àṣẹ tí o ti dán wò lórí ẹ̀rọ yìí: '+n+' (níbí nìkan ni a ń kà á, a kì í rán an sí ibikíbi)',mic:'🎤 Ohùn kò sí nínú browser yìí. Kọ àṣẹ rẹ sílẹ̀.',noHear:'🎤 Mi ò gbọ́ dáadáa. Gbìyànjú mọ́, tàbí kọ ọ́ sílẹ̀.'},
+ hausa:{nepaGo:'Wuta ta tafi 😅 Kada ka damu — inverter ya fara aiki. Na kashe AC da TV domin batir ya daɗe.',nepaCome:'Wuta ta dawo! ⚡ Mun koma wutar NEPA, inverter yana caji.',gen:f=>'Yanayin janareto ⛽ Muhimman kaya kawai. Mai '+f+'% ne.',movie:'Lokacin fim 🎬 Ka ji daɗi!',energy:(a,b,c,d)=>`Prepaid ₦${a} • Inverter ${b}% • Man janareto ${c}% • Tushe: ${d}.`,tried:n=>'Umarni da ka gwada a wannan na’ura: '+n+' (ana ƙirgawa a nan kawai, ba a aika ko’ina)',mic:'🎤 Murya babu a wannan browser. Rubuta umarninka.',noHear:'🎤 Ban ji da kyau ba. Sake gwadawa, ko rubuta shi.'},
+ pidgin:{nepaGo:'NEPA don go 😅 No wahala — inverter mode on. I don off AC and TV make battery last.',nepaCome:'NEPA don come! ⚡ Back to mains, inverter dey charge.',gen:f=>'Generator mode ⛽ Essential loads only. Fuel na '+f+'%.',movie:'Movie night don set 🎬 Enjoy yourself o!',energy:(a,b,c,d)=>`Prepaid na ₦${a} • Inverter na ${b}% • Generator fuel na ${c}% • Na ${d} dey supply light now.`,tried:n=>'Commands wey you don try for this phone: '+n+' (na only for here we count am, e no dey go anywhere)',mic:'🎤 Voice no dey work for this browser. Abeg type wetin you wan make I do.',noHear:'🎤 I no hear you well. Abeg try again, abi type am.'},
+ english:{nepaGo:'NEPA is out 😅 No worries — inverter mode on. I switched off the AC and TV so the battery lasts.',nepaCome:'NEPA is back! ⚡ Back to mains, inverter is charging.',gen:f=>'Generator mode ⛽ Essential loads only. Fuel is '+f+'%.',movie:'Movie night 🎬 Enjoy!',energy:(a,b,c,d)=>`Prepaid ₦${a} • Inverter ${b}% • Generator fuel ${c}% • Source: ${d}.`,tried:n=>'Commands you have tried on this device: '+n+' (counted only here, never sent anywhere)',mic:'🎤 Voice input is not available in this browser. Type your command.',noHear:'🎤 I did not hear that clearly. Try again, or type it.'}};
+const R=(lang)=>REPLY[lang]||REPLY[profile.language]||REPLY.english;
 
 const state={power:'nepa',inverter:86,prepaid:1240,fuel:62,
  devices:[
@@ -79,8 +88,8 @@ const integrations=['Amazon Alexa','Google Home','Apple Home','Tuya / Smart Life
 const protocols=['RF 315/433MHz','Infrared (IR)','Zigbee 3.0','Matter','Thread','Wi-Fi','Bluetooth LE','Z-Wave (roadmap)','LoRa sensors (roadmap)'];
 
 function saveProfile(){store.set('profile',profile)}
-function record(type,detail){
-  const entry={t:new Date().toISOString(),hour:new Date().getHours(),type,detail,language:profile.language,who:profile.name||'household'};
+function record(type,detail,lang){
+  const entry={t:new Date().toISOString(),hour:new Date().getHours(),type,detail,language:lang||profile.language,who:profile.name||'household'};
   if(profile.learning){activity=[entry,...activity].slice(0,300);store.set('activity',activity);}
   renderLog();checkRoutines();
 }
@@ -104,32 +113,36 @@ function renderEnergy(){$('#energyPanel').innerHTML=`
  <p>Prepaid meter balance: <strong>₦${state.prepaid.toLocaleString()}</strong> • Generator fuel: <strong>${state.fuel}%</strong></p>
  <p class="note">Naija-aware: when NEPA goes, Ụlọ sheds heavy loads (AC, pump) to protect your inverter.</p>`;
  $('#powerPill').textContent=`${{nepa:'⚡ NEPA dey',inverter:'🔋 Inverter mode',generator:'⛽ Generator dey run'}[state.power]} • Inverter ${state.inverter}%`;}
-function setPower(p){state.power=p;
+function setPower(p,lang){state.power=p;const r=R(lang);
  if(p==='inverter'){state.devices.forEach(d=>{if(['ac','tv','pump'].includes(d.id))d.on=false});
-   say('NEPA don go 😅 No wahala — inverter mode on. I don off AC and TV make battery last.')}
- if(p==='nepa')say('NEPA don come! ⚡ Back to mains, inverter dey charge.');
- if(p==='generator')say('Generator mode ⛽ Essential loads only. Fuel na '+state.fuel+'%.');
+   say(r.nepaGo)}
+ if(p==='nepa')say(r.nepaCome);
+ if(p==='generator')say(r.gen(state.fuel));
  renderDevices();renderEnergy();record('scene','Power source: '+p)}
-function applyScene(id){const s=scenes.find(x=>x[0]===id);if(!s)return;
- if(id==='nepa-don-go')return setPower('inverter');
- if(id==='nepa-don-come')return setPower('nepa');
- if(id==='generator')return setPower('generator');
+function applyScene(id,lang){const s=scenes.find(x=>x[0]===id);if(!s)return;
+ if(id==='nepa-don-go')return setPower('inverter',lang);
+ if(id==='nepa-don-come')return setPower('nepa',lang);
+ if(id==='generator')return setPower('generator',lang);
  const on={'welcome-home':['light','fan','camera'],'movie-night':['tv','fan'],'good-night':['camera','fridge']}[id]||[];
  state.devices.forEach(d=>d.on=on.includes(d.id));
- say(id==='good-night'?{igbo:'Ụra ọma 🌙',yoruba:'O dáàrọ̀ 🌙',hausa:'Sai da safe 🌙',pidgin:'Good night o 🌙 Sleep well, gate don lock, CCTV dey watch.',english:'Good night 🌙 Gate locked, CCTV is watching.'}[profile.language]
-   :id==='welcome-home'?L().greet(profile.name):profile.language==='pidgin'?'Movie night don set 🎬 Enjoy yourself o!':'Movie night 🎬 Enjoy!');
+ say(id==='good-night'?{igbo:'Ụra ọma 🌙',yoruba:'O dáàrọ̀ 🌙',hausa:'Sai da safe 🌙',pidgin:'Good night o 🌙 Sleep well, gate don lock, CCTV dey watch.',english:'Good night 🌙 Gate locked, CCTV is watching.'}[lang||profile.language]
+   :id==='welcome-home'?L(lang).greet(profile.name):R(lang).movie);
  renderDevices();record('scene','Scene: '+s[2])}
-function handle(raw){say(raw,true);try{const n=(+localStorage.getItem('ulo-try-count')||0)+1;localStorage.setItem('ulo-try-count',n);const tc=document.querySelector('#tryCount');if(tc)tc.textContent=(profile.language==='pidgin'?'Commands wey you don try for this phone: ':'Commands you have tried on this device: ')+n+(profile.language==='pidgin'?' (na only for here we count am, e no dey go anywhere)':' (counted only here, never sent anywhere)');}catch(e){}
+function handle(raw){say(raw,true);
  const p=window.UloParser.parseCommand(raw,{learned,preferredLanguage:profile.language});
- record(p.intent,`"${raw}" → ${p.intent}${p.device?' / '+p.device:''}${p.scene?' / '+p.scene:''} (${p.language}${p.learned?', taught phrase':''})`);
- if(p.intent==='greeting')return say(L().reply);
- if(p.intent==='scene')return applyScene(p.scene);
- if(p.intent==='energy_status')return say(profile.language==='pidgin'?`Prepaid na ₦${state.prepaid.toLocaleString()} • Inverter na ${state.inverter}% • Generator fuel na ${state.fuel}% • Na ${state.power.toUpperCase()} dey supply light now.`:`Prepaid ₦${state.prepaid.toLocaleString()} • Inverter ${state.inverter}% • Generator fuel ${state.fuel}% • Source: ${state.power.toUpperCase()}.`);
+ // Detected language wins for this reply; profile.language (saved default)
+ // is NOT changed, so the next utterance is detected afresh.
+ const lang=LANGS[p.language]?p.language:profile.language;
+ try{const n=(+localStorage.getItem('ulo-try-count')||0)+1;localStorage.setItem('ulo-try-count',n);const tc=document.querySelector('#tryCount');if(tc)tc.textContent=R(lang).tried(n);}catch(e){}
+ record(p.intent,`"${raw}" → ${p.intent}${p.device?' / '+p.device:''}${p.scene?' / '+p.scene:''} (${p.language}${p.learned?', taught phrase':''})`,lang);
+ if(p.intent==='greeting')return say(L(lang).reply);
+ if(p.intent==='scene')return applyScene(p.scene,lang);
+ if(p.intent==='energy_status')return say(R(lang).energy(state.prepaid.toLocaleString(),state.inverter,state.fuel,state.power.toUpperCase()));
  if(['turn_on','turn_off','open','close'].includes(p.intent)){
    const d=state.devices.find(x=>x.id===p.device)||state.devices[0];
    d.on=(p.intent==='turn_on'||p.intent==='open');renderDevices();
-   return say(d.on?L().on(d.name):L().off(d.name));}
- say(L().unknown);}
+   return say(d.on?L(lang).on(d.name):L(lang).off(d.name));}
+ say(L(lang).unknown);}
 
 /* --- Routine learner: simple, transparent, dismissible --- */
 function checkRoutines(){
@@ -199,11 +212,11 @@ $('#learnBtn').onclick=()=>{$('#learnStatus').textContent='Listening… press a 
  setTimeout(()=>{$('#learnStatus').textContent='✅ Signal captured (simulated): RF 433MHz, code saved as “Fan remote — speed”. In hardware phase this is stored on the bridge.';
  record('clone','Cloned remote signal (simulated)')},1400)};
 $('#micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR)return say(profile.language==='pidgin'?'Voice no dey work for this browser. Abeg type wetin you wan make I do.':'Voice input is not available in this browser. Type your command.');
+ if(!SR)return say(R().mic);
  const r=new SR();r.lang=L().speech;$('#orb').classList.add('listening');
  r.onresult=e=>handle(e.results[0][0].transcript);
  r.onend=()=>$('#orb').classList.remove('listening');
- r.onerror=()=>{$('#orb').classList.remove('listening');say(profile.language==='pidgin'?'I no hear you well. Abeg try again, abi type am.':'I did not hear that clearly. Try again, or type it.')};
+ r.onerror=()=>{$('#orb').classList.remove('listening');say(R().noHear)};
  r.start();};
 renderDevices();renderEnergy();applyLanguage();
 say(L().greet(profile.name));

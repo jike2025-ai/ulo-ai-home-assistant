@@ -41,16 +41,21 @@ Pick Igbo, Yorùbá, Hausa, Pidgin or English and try the commands below. Device
 ```bash
 cd ulo-ai-home-assistant
 python3 -m http.server 8000   # then open http://localhost:8000
-node tests/parser.test.js     # 33 parser tests, 5 languages
+node tests/parser.test.js     # parser tests, 5 languages
+node tests/language-detection.test.js  # per-utterance auto-detection
 ```
 Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on light` •
 `mepee ụzọ` • `ṣí ìlẹ̀kùn` • `bude kofa` • `NEPA don go` • `ụra ọma` •
 `o dáàrọ̀` • `sai da safe`
 
 ## What's inside
-- **5 languages, per person**: Igbo / Yorùbá / Hausa / Pidgin / English
-  selector, localized greetings/replies/examples, speech-language hints
-  (ig-NG / yo-NG / ha-NG / en-NG), diacritics optional, code-switching OK
+- **5 languages, auto-detected per utterance**: Igbo / Yorùbá / Hausa /
+  Pidgin / English — speak any of them and Ụlọ replies in that same
+  language, overriding your selected default for that reply (switch
+  language mid-conversation and the reply switches too). Selector sets
+  the UI/default only; localized greetings/replies/examples,
+  speech-language hints (ig-NG / yo-NG / ha-NG / en-NG), diacritics
+  optional, code-switching OK
 - **Teach Ụlọ**: your phrase → action/device/scene; taught phrases win
 - **Opt-in learning**: activity log + routine suggestions ("you usually fan
   on around 22:00"), local-only storage, forget/clear controls — no covert

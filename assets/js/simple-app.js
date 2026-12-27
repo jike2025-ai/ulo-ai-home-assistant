@@ -29,6 +29,52 @@
                on:'Done ✅', off:'Done, switched off ✅', unknown:'Sorry, I did not understand. Try again.', hello:'Welcome! How can I help?' }
   };
 
+  /* Replies follow the language detected in each utterance (parser.js),
+     overriding the selected UI/default language for that reply only. */
+  var REPLY = {
+    igbo: { scene:{'welcome-home':'Nnọọ n’ụlọ gị','movie-night':'Ihe nkiri abalị adịla njikere','good-night':'Ụra ọma, hie ụra nke ọma','nepa-don-go':'Ọkụ agaa, inverter eburula ya','generator':'Ụdị generator adịla njikere'},
+      energy:function(power){return (power==='nepa'?'⚡ Ọkụ NEPA dị':'🔋 Inverter na-arụ ọrụ')+' · Inverter 86% · Prepaid ₦4,250 (ihe ngosi)';},
+      armed:'🛡️ Alarm agbanyela. Igwefoto ọnụ ụzọ na-ele anya.', disarmed:'🔓 Alarm agbanyụọla. Ọ dịghị nsogbu.',
+      cameraClear:'📷 Igwefoto ọnụ ụzọ dị ọcha. Ọ dịghị onye mbịarambịa.', cameraAlert:'🚨 Mmadụ nọ n’ọnụ ụzọ — mkpu na-arụ ọrụ!',
+      opened:function(n){return '🔓 Emepeela '+n+' (ihe ngosi)';}, closed:function(n){return '🔐 Emechiela '+n+' (ihe ngosi)';},
+      state:function(n,on){return n+(on?' agbanyela.':' agbanyụọla.');},
+      tried:function(n){return 'Iwu ị nwara na ngwaọrụ a: '+n+' (a na-agụ ya naanị ebe a, anaghị eziga ya ebe ọ bụla)';},
+      micError:'🎤 Voice adịghị na browser a — dee ya.', noHear:'🎤 Anụghị m nke ọma — nwaa ọzọ.' },
+    yoruba: { scene:{'welcome-home':'Ẹ kú abọ̀ sí ilé','movie-night':'Àkókò fíìmù ti ṣetán','good-night':'O dáàrọ̀, sùn dáadáa','nepa-don-go':'Iná ti lọ, inverter ti gbé e','generator':'Ìpò generator ti ṣetán'},
+      energy:function(power){return (power==='nepa'?'⚡ Iná NEPA wà':'🔋 Inverter ń ṣiṣẹ́')+' · Inverter 86% · Prepaid ₦4,250 (àfihàn)';},
+      armed:'🛡️ Alarm ti tàn. Kámẹ́rà ẹnu ọ̀nà ń ṣọ́.', disarmed:'🔓 Alarm ti pa. Kò sí ìṣòro.',
+      cameraClear:'📷 Kámẹ́rà ẹnu ọ̀nà mọ́. Kò sí olè.', cameraAlert:'🚨 Ènìyàn wà ní ẹnu ọ̀nà — ìkìlọ̀ ń ṣiṣẹ́!',
+      opened:function(n){return '🔓 Mo ti ṣí '+n+' (àfihàn)';}, closed:function(n){return '🔐 Mo ti tì '+n+' (àfihàn)';},
+      state:function(n,on){return n+(on?' ti tàn.':' ti pa.');},
+      tried:function(n){return 'Àwọn àṣẹ tí o ti dán wò lórí ẹ̀rọ yìí: '+n+' (níbí nìkan ni a ń kà á, a kì í rán an sí ibikíbi)';},
+      micError:'🎤 Ohùn kò sí nínú browser yìí — kọ ọ́ sílẹ̀.', noHear:'🎤 Mi ò gbọ́ dáadáa — gbìyànjú mọ́.' },
+    hausa: { scene:{'welcome-home':'Barka da zuwa gida','movie-night':'Lokacin fim ya shirya','good-night':'Sai da safe, ka kwanta lafiya','nepa-don-go':'Wuta ta tafi, inverter ya dauka','generator':'Yanayin janareto ya shirya'},
+      energy:function(power){return (power==='nepa'?'⚡ Wutar NEPA tana nan':'🔋 Inverter yana aiki')+' · Inverter 86% · Prepaid ₦4,250 (gwaji)';},
+      armed:'🛡️ An kunna ƙararrawa. Kyamarar ƙofa tana kallo.', disarmed:'🔓 An kashe ƙararrawa. Babu matsala.',
+      cameraClear:'📷 Kyamarar ƙofa babu kowa. Babu mai kutse.', cameraAlert:'🚨 Mutum yana ƙofa — faɗakarwa tana aiki!',
+      opened:function(n){return '🔓 An bude '+n+' (gwaji)';}, closed:function(n){return '🔐 An rufe '+n+' (gwaji)';},
+      state:function(n,on){return n+(on?' yana kunne.':' a kashe yake.');},
+      tried:function(n){return 'Umarni da ka gwada a wannan na’ura: '+n+' (ana ƙirgawa a nan kawai, ba a aika ko’ina)';},
+      micError:'🎤 Murya babu a wannan browser — rubuta shi.', noHear:'🎤 Ban ji da kyau ba — sake gwadawa.' },
+    pidgin: { scene:{'welcome-home':'Welcome home o','movie-night':'Movie night don set','good-night':'Good night o, sleep well','nepa-don-go':'NEPA don go, inverter don carry am','generator':'Generator mode don set'},
+      energy:function(power){return (power==='nepa'?'⚡ NEPA dey':'🔋 Inverter dey carry am')+' · Inverter na 86% · Prepaid na ₦4,250 (na demo)';},
+      armed:'🛡️ Alarm don set. Gate kamera dey watch well-well.', disarmed:'🔓 Alarm don off. No wahala.',
+      cameraClear:'📷 Gate kamera clear. Nobody dey there.', cameraAlert:'🚨 Person dey gate o — alert still dey on!',
+      opened:function(n){return '🔓 I don open '+n+' (na demo)';}, closed:function(n){return '🔐 I don close/lock '+n+' (na demo)';},
+      state:function(n,on){return n+' dey '+(on?'ON':'OFF')+' now.';},
+      tried:function(n){return 'Commands wey you don try for this phone: '+n+' (na only for here we count am, e no dey go anywhere)';},
+      micError:'🎤 Voice no dey work for this browser — abeg type am.', noHear:'🎤 I no hear you well — abeg try again.' },
+    english: { scene:{'welcome-home':'Welcome home','movie-night':'Movie night is set','good-night':'Good night, sleep well','nepa-don-go':'NEPA is out, inverter has taken over','generator':'Generator mode is set'},
+      energy:function(power){return (power==='nepa'?'⚡ NEPA power is on':'🔋 Inverter is supplying power')+' · Inverter 86% · Prepaid ₦4,250 (simulated)';},
+      armed:'🛡️ Alarm armed. Gate camera is watching.', disarmed:'🔓 Alarm disarmed.',
+      cameraClear:'📷 Gate camera clear. No intruder.', cameraAlert:'🚨 Person at the gate — alert active!',
+      opened:function(n){return '🔓 Opened '+n+' (simulated)';}, closed:function(n){return '🔐 Closed/locked '+n+' (simulated)';},
+      state:function(n,on){return n+' is '+(on?'ON':'OFF');},
+      tried:function(n){return 'Commands you have tried on this device: '+n+' (counted only here, never sent anywhere)';},
+      micError:'🎤 Voice input is not available in this browser — type it instead.', noHear:'🎤 I did not hear clearly — try again.' }
+  };
+  function replyPack(lang) { return REPLY[lang] || REPLY.english; }
+
   var DEVICES = [
     { id:'light',  icon:'💡', name:'Parlour Light', room:'Parlour',  fav:true },
     { id:'fan',    icon:'🌀', name:'Parlour Fan',   room:'Parlour',  fav:true },
@@ -61,7 +107,7 @@
     try { localStorage.setItem('ulo-simple-app', JSON.stringify({ lang:state.lang, devices:state.devices, arm:state.arm })); } catch (e) {}
   }
   function L() { return LANGS[state.lang] || LANGS.english; }
-  function t(en, pcm) { return state.lang === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
+  function t(en, pcm, lang) { return (lang || state.lang) === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
   function device(id) { return DEVICES.filter(function (d) { return d.id === id; })[0]; }
   function nowTime() { return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
 
@@ -117,11 +163,11 @@
     if (id === 'generator')    { setPower('generator'); }
     renderDevices();
   }
-  function sceneReply(id) {
+  function sceneReply(id, lang) {
+    var useLang = lang || state.lang;
+    var pack = replyPack(useLang);
     var s = SCENES.filter(function (x) { return x.id === id; })[0];
-    var pcm = { 'welcome-home':'Welcome home o','movie-night':'Movie night don set','good-night':'Good night o, sleep well','nepa-don-go':'NEPA don go, inverter don carry am','generator':'Generator mode don set' };
-    if (state.lang === 'pidgin') return 'Correct ✅ ' + (pcm[id] || id) + '.';
-    return (s ? s.icon + ' ' + s.name : id) + ' ✅';
+    return (useLang === 'pidgin' ? 'Correct ✅ ' : '✅ ') + (pack.scene[id] || (s ? s.name : id)) + '.';
   }
   function setPower(p) {
     state.power = p;
@@ -215,27 +261,32 @@
   function say(text) { bubble(text, 'ai'); }
   function handleCommand(raw) {
     bubble(raw, 'me');
-    try { var n = (+localStorage.getItem('ulo-try-count') || 0) + 1; localStorage.setItem('ulo-try-count', n);
-      var tc = $('#tryCount'); if (tc) tc.textContent = t('Commands you have tried on this device: ','Commands wey you don try for this phone: ') + n + t(' (counted only here, never sent anywhere)',' (na only for here we count am, e no dey go anywhere)'); } catch (e) {}
     var p = window.UloParser.parseCommand(raw, { preferredLanguage: state.lang });
+    // Auto-detection wins for this reply; state.lang (the saved default/UI
+    // language) is deliberately NOT changed, so the next utterance is
+    // detected afresh and can switch straight back.
+    var lang = LANGS[p.language] ? p.language : state.lang;
+    var rl = LANGS[lang], pack = replyPack(lang);
+    try { var n = (+localStorage.getItem('ulo-try-count') || 0) + 1; localStorage.setItem('ulo-try-count', n);
+      var tc = $('#tryCount'); if (tc) tc.textContent = pack.tried(n); } catch (e) {}
     var d = p.device ? device(p.device) : null;
-    if (p.intent === 'greeting') return say(L().hello);
-    if (p.intent === 'scene') { runScene(p.scene); return say(sceneReply(p.scene)); }
-    if (p.intent === 'energy_status') return say($('#powerLine').textContent + t(' · Prepaid ₦4,250 (simulated)',' · Prepaid na ₦4,250 (na demo)'));
-    if (p.intent === 'arm_alarm') { setArm('away'); return say(t('🛡️ Alarm armed. Gate camera dey watch.','🛡️ Alarm don set. Gate kamera dey watch well-well.')); }
-    if (p.intent === 'disarm_alarm') { setArm('disarmed'); clearAlert(t('🔓 Alarm disarmed by voice (app-confirmed in real home)','🔓 Na voice off alarm (for real house, app go confirm am)')); return say(t('🔓 Alarm disarmed.','🔓 Alarm don off. No wahala.')); }
-    if (p.intent === 'camera_status') { show('camera'); return say(alertActive ? t('🚨 Person dey gate — alert active!','🚨 Person dey gate o — alert still dey on!') : t('📷 Gate camera clear. No intruder.','📷 Gate kamera clear. Nobody dey there.')); }
+    if (p.intent === 'greeting') return say(rl.hello);
+    if (p.intent === 'scene') { runScene(p.scene); return say(sceneReply(p.scene, lang)); }
+    if (p.intent === 'energy_status') return say(pack.energy(state.power));
+    if (p.intent === 'arm_alarm') { setArm('away'); return say(pack.armed); }
+    if (p.intent === 'disarm_alarm') { setArm('disarmed'); clearAlert(t('🔓 Alarm disarmed by voice (app-confirmed in real home)','🔓 Na voice off alarm (for real house, app go confirm am)')); return say(pack.disarmed); }
+    if (p.intent === 'camera_status') { show('camera'); return say(alertActive ? pack.cameraAlert : pack.cameraClear); }
     if ((p.intent === 'turn_on' || p.intent === 'turn_off') && d) {
       toggleDevice(d.id, p.intent === 'turn_on');
-      return say((p.intent === 'turn_on' ? L().on : L().off) + ' ' + d.icon + ' ' + d.name);
+      return say((p.intent === 'turn_on' ? rl.on : rl.off) + ' ' + d.icon + ' ' + d.name);
     }
-    if ((p.intent === 'open' || p.intent === 'close') && (d || true)) {
+    if (p.intent === 'open' || p.intent === 'close') {
       var target = d && d.openable ? d : device('door');
       toggleDevice(target.id, p.intent === 'close');
-      return say(state.lang === 'pidgin' ? (p.intent === 'open' ? '🔓 I don open ' : '🔐 I don close/lock ') + target.name + ' (na demo)' : (p.intent === 'open' ? '🔓 Opened ' : '🔐 Closed/locked ') + target.name + ' (simulated)');
+      return say(p.intent === 'open' ? pack.opened(target.name) : pack.closed(target.name));
     }
-    if (p.intent === 'device_query' && d) return say(state.lang === 'pidgin' ? d.icon + ' ' + d.name + ' dey ' + (state.devices[d.id] ? 'ON' : 'OFF') + ' now.' : d.icon + ' ' + d.name + ' is ' + (state.devices[d.id] ? 'ON' : 'OFF'));
-    return say(L().unknown);
+    if (p.intent === 'device_query' && d) return say(d.icon + ' ' + pack.state(d.name, !!state.devices[d.id]));
+    return say(rl.unknown);
   }
   $('#cmdForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -244,11 +295,11 @@
   });
   $('#micBtn').addEventListener('click', function () {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { say(t('🎤 Voice input no dey this browser — type am instead.','🎤 Voice no dey work for this browser — abeg type am.')); return; }
+    if (!SR) { say(replyPack(state.lang).micError); return; }
     var r = new SR();
     r.lang = { igbo:'ig-NG', yoruba:'yo-NG', hausa:'ha-NG', pidgin:'en-NG', english:'en-NG' }[state.lang];
     r.onresult = function (e) { handleCommand(e.results[0][0].transcript); };
-    r.onerror = function () { say(t('🎤 I no hear well — try again.','🎤 I no hear you well — abeg try again.')); };
+    r.onerror = function () { say(replyPack(state.lang).noHear); };
     r.start();
   });
 
@@ -274,7 +325,7 @@
     if (nav.length === 4) { nav[0].textContent = t('Home','House'); nav[1].textContent = t('Rooms','Rooms dem'); nav[2].textContent = t('Camera','Kamera'); nav[3].textContent = t('Ask Ụlọ','Ask Ụlọ'); }
     $('#sendBtn').textContent = t('Send','Send am');
     $('#cmdInput').placeholder = state.lang === 'pidgin' ? 'Try am: put on light' : 'Try: gbanye ọkụ';
-    $('#askHint').textContent = t('Talk to Ụlọ in your language. In the real home, this brain lives in the Ụlọ Bridge.','Talk to Ụlọ for your own language. For real house, na inside Ụlọ Bridge this brain go dey.');
+    $('#askHint').textContent = t('Talk to Ụlọ in any language — Igbo, Yoruba, Hausa, Pidgin or English. Ụlọ detects it and replies in the same language, whatever your selected default is.','Talk any language — Igbo, Yoruba, Hausa, Pidgin abi English. Ụlọ go detect am, reply you for the same language, no matter wetin you select as default.');
     $('#ackBtn').textContent = t('I don see am','I don see am');
     $('#falseBtn').textContent = t('Not an intruder','No be intruder');
     $('#alertTitle').textContent = t('🚨 Intruder alert','🚨 Wahala for gate');
