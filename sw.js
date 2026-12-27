@@ -1,18 +1,13 @@
-/* Ụlọ AI PWA service worker — caches the app shell so the installed app
-   opens fast and offline. Bump CACHE when app files change. */
-var CACHE = 'ulo-ai-app-v8';
+/* Ụlọ AI service worker — the installed app opens offline.
+   Bump CACHE when app files change. */
+var CACHE = 'ulo-ai-app-v9';
 var SHELL = [
-  './app.html',
-  './assets/css/app.css',
-  './assets/js/parser.js',
-  './assets/js/accounts.js',
-  './assets/js/gestures.js',
-  './assets/js/routines.js',
-  './assets/js/personal-assistant.js',
-  './assets/js/simple-app.js',
-  './assets/ulo-ai-logo.svg',
-  './assets/ulo-ai-icon.svg',
-  './manifest.webmanifest'
+  './app.html', './manifest.webmanifest', './assets/css/app.css',
+  './assets/js/config.js', './assets/js/parser.js', './assets/js/accounts.js',
+  './assets/js/gestures.js', './assets/js/routines.js',
+  './assets/js/personal-assistant.js', './assets/js/simple-app.js',
+  './assets/ulo-ai-logo.svg', './assets/ulo-ai-icon.svg',
+  './assets/icons/icon-192.png', './assets/icons/icon-512.png'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })
@@ -20,17 +15,25 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+    return Promise.all(keys.filter(function (k) { return k.indexOf('ulo-ai-') === 0 && k !== CACHE; })
       .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+/* Network first, so updates arrive; cache when offline. Only our own,
+   successful responses are kept. */
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      if (res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+      }
       return res;
-    }).catch(function () { return caches.match(e.request); })
+    }).catch(function () {
+      return caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+        return hit || (e.request.mode === 'navigate' ? caches.match('./app.html') : Response.error());
+      });
+    })
   );
 });

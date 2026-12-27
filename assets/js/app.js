@@ -65,6 +65,7 @@ const REPLY={
  english:{nepaGo:'NEPA is out 😅 No worries — inverter mode on. I switched off the AC and TV so the battery lasts.',nepaCome:'NEPA is back! ⚡ Back to mains, inverter is charging.',gen:f=>'Generator mode ⛽ Essential loads only. Fuel is '+f+'%.',movie:'Movie night 🎬 Enjoy!',energy:(a,b,c,d)=>`Prepaid ₦${a} • Inverter ${b}% • Generator fuel ${c}% • Source: ${d}.`,tried:n=>'Commands you have tried on this device: '+n+' (counted only here, never sent anywhere)',mic:'🎤 Voice input is not available in this browser. Type your command.',noHear:'🎤 I did not hear that clearly. Try again, or type it.'}};
 const R=(lang)=>REPLY[lang]||REPLY[profile.language]||REPLY.english;
 
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state={power:'nepa',inverter:86,prepaid:1240,fuel:62,
  devices:[
   {id:'light',icon:'💡',name:'Parlour light',local:'Ọkụ / Ìmọ́lẹ̀ / Haske',room:'Parlour',proto:'Wi-Fi / Tuya',on:true},
@@ -98,7 +99,7 @@ function say(text,me){const d=document.createElement('div');d.className='msg '+(
 function renderLog(){
   const items=profile.learning?activity.slice(0,20):[];
   $('#log').innerHTML=items.length?items.map(a=>
-   `<li>${new Date(a.t).toLocaleString()} — ${a.who} (${a.language}): ${a.detail}</li>`).join('')
+   `<li>${new Date(a.t).toLocaleString()} — ${esc(a.who)} (${esc(a.language)}): ${esc(a.detail)}</li>`).join('')
    :'<li>Learning is off or nothing recorded yet. Turn learning on below to let Ụlọ remember your patterns — on this device only.</li>';
 }
 function renderDevices(){$('#deviceGrid').innerHTML=state.devices.map(d=>
@@ -139,7 +140,9 @@ function handle(raw){say(raw,true);
  if(p.intent==='scene')return applyScene(p.scene,lang);
  if(p.intent==='energy_status')return say(R(lang).energy(state.prepaid.toLocaleString(),state.inverter,state.fuel,state.power.toUpperCase()));
  if(['turn_on','turn_off','open','close'].includes(p.intent)){
-   const d=state.devices.find(x=>x.id===p.device)||state.devices[0];
+   const d=state.devices.find(x=>x.id===p.device)||(['open','close'].includes(p.intent)&&!p.device?state.devices.find(x=>x.id==='door'):null);
+   if(!d)return say(L(lang).unknown);
+   if(p.intent==='open'&&d.id==='door'&&!window.confirm('Open the gate? (simulated)'))return;
    d.on=(p.intent==='turn_on'||p.intent==='open');renderDevices();
    return say(d.on?L(lang).on(d.name):L(lang).off(d.name));}
  say(L(lang).unknown);}
@@ -177,7 +180,7 @@ function applyLanguage(){
 }
 function renderLearned(){
   $('#learnedList').innerHTML=learned.length?learned.map((x,i)=>
-   `<li>“${x.phrase}” → ${x.intent}${x.device?' / '+x.device:''}${x.scene?' / '+x.scene:''} (${x.language})
+   `<li>“${esc(x.phrase)}” → ${x.intent}${x.device?' / '+x.device:''}${x.scene?' / '+x.scene:''} (${x.language})
      <button data-forget="${i}">Forget</button></li>`).join('')
    :'<li>No taught phrases yet. Teach Ụlọ how your house talks below.</li>';
   document.querySelectorAll('[data-forget]').forEach(b=>b.onclick=()=>{

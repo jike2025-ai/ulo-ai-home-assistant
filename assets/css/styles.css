@@ -39,3 +39,6 @@ select{background:#070d1f;border:1px solid var(--line);color:var(--text);border-
 
 .logo-img{width:52px;height:52px;border-radius:14px;object-fit:cover}
 .demo-banner{margin:14px auto;max-width:1100px;padding:12px 16px;border:1px solid rgba(0,216,255,.45);border-radius:14px;background:rgba(0,216,255,.08);text-align:center}
+
+*{min-width:0}input,select{max-width:100%}.top{gap:10px}.pill{font-size:13px}
+@media(max-width:480px){#cmdForm{flex-wrap:wrap}#cmdForm input{flex:1 0 100%}}

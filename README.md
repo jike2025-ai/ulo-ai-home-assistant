@@ -26,6 +26,11 @@ don't know NEPA, inverter changeover, generator fuel or prepaid meter.
 Ụlọ AI does — in the language and mannerisms of a Nigerian home, learning
 each person (with permission) the way a good house help learns the house.
 
+## Install it on a phone
+- **Any phone, today:** open the app link below. On Android tap **Install**; on iPhone tap **Share → Add to Home Screen**. It opens offline.
+- **Android APK:** GitHub → **Actions** → *Test and build Android app* → latest run → download `ulo-ai-android-apk`. This is a debug build for testing, not a Play Store release. Voice input and wake word do not work inside the APK yet.
+- **Selling Ụlọ Plus:** set the price and checkout link in `assets/js/config.js`. Nothing is charged until you do.
+
 ## Try it
 
 **📱 Simple app (installable PWA): https://jike2025-ai.github.io/ulo-ai-home-assistant/app.html**

@@ -6,9 +6,9 @@
 <title>Ụlọ AI App — Your Home. Your Language.</title>
 <meta name="description" content="Simple Ụlọ AI smart-home app demo in Igbo, Yoruba, Hausa, Pidgin and English. Simulated devices and camera; real control comes with the Ụlọ Bridge.">
 <meta name="theme-color" content="#050a1c">
-<link rel="icon" href="assets/ulo-ai-logo.svg">
+<link rel="icon" href="assets/ulo-ai-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/ulo-ai-logo.svg">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Ụlọ AI App — Your Home. Your Language.">
@@ -99,7 +99,7 @@
   <header class="appbar">
     <div class="brand">
       <img src="assets/ulo-ai-logo.svg" alt="Ụlọ AI logo — © Cybertechx Engineering Enterprises / Judah Ike">
-      <div><strong>Ụlọ AI</strong><small id="tagline">Your Home. Your Language.</small></div>
+      <div><strong>Ụlọ AI <em class="badge" title="Devices, camera and assistant are simulated until the Ụlọ Bridge arrives">Demo</em></strong><small id="tagline">Your Home. Your Language.</small></div>
     </div>
     <label class="langwrap"><span class="sr">Language</span>
       <select id="langSelect" aria-label="Choose your language">
@@ -112,9 +112,9 @@
     </label>
   </header>
 
-  <p class="demo">Live prototype · accounts, devices, routines, TV, camera &amp; personal assistant simulated on this device · real control comes with the Ụlọ Bridge + phone app</p>
   <button class="account-chip" id="accountChip" type="button">Sign in / Create account</button>
   <button id="installBtn" class="install" hidden>Install Ụlọ AI on this phone</button>
+  <p class="ios-hint" id="iosHint" hidden>To install on iPhone: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. <button type="button" class="text-btn" id="iosHintClose">Dismiss</button></p>
 
   <main>
     <!-- HOME -->
@@ -189,6 +189,14 @@
     <!-- ASK -->
     <section class="view" id="view-ask" aria-label="Ask Ụlọ">
       <h1 id="askTitle">Ask Ụlọ</h1>
+      <div class="subtabs" role="tablist" aria-label="Ask Ụlọ sections">
+        <button type="button" data-panel="chat" class="active">Chat</button>
+        <button type="button" data-panel="routines">Routines</button>
+        <button type="button" data-panel="tv">TV</button>
+        <button type="button" data-panel="assistant">Assistant</button>
+        <button type="button" data-panel="gestures">Gestures</button>
+      </div>
+      <div class="panel active" id="panel-chat">
       <div class="orb" id="orb" aria-hidden="true"><span class="orb-core"></span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="chips" id="exampleChips"></div>
@@ -199,14 +207,16 @@
       </form>
       
       <p class="hint" id="tryCount"></p>
-      <p class="hint"><strong>Tried Ụlọ? Tell us wetin work / wetin no work.</strong>
+      <details class="more"><summary>Send feedback</summary><p class="hint"><strong>Tried Ụlọ? Tell us wetin work / wetin no work.</strong>
       <a href="https://github.com/jike2025-ai/ulo-ai-home-assistant/issues/new?template=feedback.yml" target="_blank" rel="noopener">Give feedback on GitHub</a>
       · <a href="https://github.com/jike2025-ai/ulo-ai-home-assistant/issues/new?template=language-phrase.yml" target="_blank" rel="noopener">Correct a Pidgin/Igbo/Yoruba/Hausa phrase</a>
       · <a href="mailto:cybertechxengineering@gmail.com?subject=%E1%BB%A4l%E1%BB%8D%20AI%20feedback">Email feedback</a><br>
-      No tracking: this demo counts tries only on your own device and sends nothing anywhere. Feedback is voluntary.</p>
+      No tracking: this demo counts tries only on your own device and sends nothing anywhere. Feedback is voluntary.</p></details>
       <p class="hint" id="askHint">Talk to Ụlọ in your language. In the real home, this brain lives in the Ụlọ Bridge.</p>
 
 
+      </div>
+      <div class="panel" id="panel-routines">
       <h2 id="routineTitle">Routines</h2>
       <p class="hint" id="routineHint">Alexa-style routines, Nigerian-first: NEPA, inverter, generator, prayer/study, departure and security. Tap one to test-run it (simulated), or say “movie night”, “prayer time”, “morning briefing”.</p>
       <div class="chips" id="routineChips" aria-label="Routines"></div>
@@ -217,6 +227,8 @@
       </div>
       <ul class="events" id="routineHistory" aria-label="Routine history"></ul>
 
+      </div>
+      <div class="panel" id="panel-tv">
       <h2 id="tvTitle">Smart TV</h2>
       <p class="hint" id="tvHint">Simulated now. Real control via Ụlọ Bridge: IR learn/blast, HDMI-CEC, Android/Google TV, Samsung, LG and Matter where supported. Say “open Netflix”, “volume up”, “channel 5”, “HDMI 2”.</p>
       <label class="hint">TV type
@@ -234,6 +246,8 @@
       <div class="chips" id="tvRemote" aria-label="TV remote"></div>
       <div class="chips" id="tvApps" aria-label="TV apps and favourites"></div>
 
+      </div>
+      <div class="panel" id="panel-assistant">
       <h2 id="assistantTitle">Personal Assistant</h2>
       <p class="hint" id="assistantHint">Pair your phone (simulated Bluetooth/Wi-Fi) and allow only what you want:
       contacts, calendar, tasks, incoming calls, message replies, reservations and home monitoring.
@@ -265,6 +279,8 @@
       <div id="assistantLists" aria-live="polite"></div>
       <ul class="events" id="assistantActivity" aria-label="Personal assistant activity"></ul>
 
+      </div>
+      <div class="panel" id="panel-gestures">
       <h2 id="gestureTitle">Gestures, sound &amp; taps</h2>
       <p class="hint" id="gestureHint">Control Ụlọ without talking. Camera/mic are OFF until you tap to start them,
       analysis is local only — nothing is recorded or uploaded. Gestures can never open the gate or disarm the alarm.</p>
@@ -277,6 +293,7 @@
       <p class="hint" id="gestureStatus" aria-live="polite">Gestures ready — try a simulated one, tap the pad, or start camera/mic.</p>
       <button type="button" id="tapPad">Tap pad — tap, double-tap, triple-tap or long-press me</button>
       <div class="chips" id="gestureSimChips" aria-label="Simulated gestures and sounds"></div>
+      </div>
     </section>
     <!-- PROFILE / ACCOUNT / SETTINGS -->
     <section class="view" id="view-profile" aria-label="Profile, account and settings">
@@ -358,13 +375,13 @@
         <h2>Settings</h2>
         <div class="auth-card" id="settingsCard">
           <label class="check"><input type="checkbox" id="setVoiceReplies"> Voice replies</label>
-          <label class="check"><input type="checkbox" id="setWakeWord"> Wake-word listening (“Ụlọ …”)</label>
+          <label class="check" hidden><input type="checkbox" id="setWakeWord"> Wake-word listening (“Ụlọ …”)</label>
           <label class="check"><input type="checkbox" id="setNotifications"> Notifications</label>
           <label class="check"><input type="checkbox" id="setLearning"> Self-learning (learn my language, routines &amp; habits)</label>
           <label class="check"><input type="checkbox" id="setRoutineSuggestions"> Routine suggestions</label>
           <label class="check"><input type="checkbox" id="setPersonalization"> Personalization (greetings &amp; favourites)</label>
           <label>Quiet hours<input id="setQuietHours" placeholder="22:00–06:00"></label>
-          <label>Temperature unit
+          <label hidden>Temperature unit
             <select id="setTempUnit"><option value="C">°C Celsius</option>
             <option value="F">°F Fahrenheit</option></select></label>
           <button type="button" class="primary-btn" id="saveSettingsBtn">Save settings</button>
@@ -375,7 +392,14 @@
           <p class="hint" id="learningSummary" aria-live="polite"></p>
           <ul class="events" id="learningSuggestions"></ul>
           <label>Teach Ụlọ a phrase<input id="teachPhrase" placeholder="e.g. emechie ụlọ"></label>
-          <label>What should Ụlọ do?<input id="teachAction" placeholder="e.g. lock up and arm Home"></label>
+          <label>What should Ụlọ do?<select id="teachAction">
+            <option value="turn_on:light">Turn on parlour light</option><option value="turn_off:light">Turn off parlour light</option>
+            <option value="turn_on:fan">Turn on fan</option><option value="turn_off:fan">Turn off fan</option>
+            <option value="turn_on:tv">Turn on TV</option><option value="turn_off:tv">Turn off TV</option>
+            <option value="close:door">Close the gate</option><option value="arm_alarm:">Arm the alarm</option>
+            <option value="scene:welcome-home">Scene: Welcome home</option><option value="scene:movie-night">Scene: Movie night</option>
+            <option value="scene:good-night">Scene: Good night</option><option value="scene:generator">Scene: Generator</option>
+          </select></label>
           <div class="row">
             <button type="button" id="teachBtn">Teach Ụlọ</button>
             <button type="button" id="forgetBtn">Forget everything learned</button>
@@ -408,8 +432,25 @@
         <button type="button" class="primary-btn" id="guestUpgradeBtn">Create account for full access</button>
         <button type="button" class="danger-btn" id="guestEndBtn">End guest session</button>
       </div>
+
+      <h2>Plans</h2>
+      <div class="plan"><div class="plan-head"><strong>Ụlọ Free</strong><span>₦0</span></div>
+        <ul><li>Commands in 5 languages</li><li>Devices, scenes and routines</li><li>Simulated camera and alarm</li></ul></div>
+      <div class="plan featured"><div class="plan-head"><strong>Ụlọ Plus</strong><span id="plusPrice">Price coming soon</span></div>
+        <p class="hint">Planned, not yet available:</p>
+        <ul><li>Control your home from outside</li><li>Camera alerts with snapshots</li><li>Cloud backup across your family’s phones</li></ul>
+        <button type="button" class="primary-btn" id="plusBtn">Join the waiting list</button></div>
+      <div class="plan"><div class="plan-head"><strong>Ụlọ Bridge + installation</strong><span>Quote</span></div>
+        <p class="hint">Hardware for real device control, fitted by Cybertechx.</p>
+        <a class="ghost-btn" id="quoteLink" href="mailto:cybertechxengineering@gmail.com?subject=Ulo%20Bridge%20installation%20quote">Request a quote</a></div>
     </section>
   </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="sheet" id="confirmSheet" role="dialog" aria-modal="true" aria-labelledby="confirmText" hidden>
+    <div><strong id="confirmText"></strong><p class="hint">Gates and locks always need your tap.</p>
+      <div class="row"><button type="button" id="confirmNo">Cancel</button><button type="button" id="confirmYes" class="danger">Yes, open</button></div></div>
+  </div>
 
   <nav class="bottomnav" aria-label="Main">
     <button type="button" data-view="home" class="active"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><small>Home</small></button>
@@ -419,6 +460,7 @@
     <button type="button" data-view="profile"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><small>Profile</small></button>
   </nav>
 </div>
+<script src="assets/js/config.js"></script>
 <script src="assets/js/parser.js"></script>
 <script src="assets/js/accounts.js"></script>
 <script src="assets/js/gestures.js"></script>

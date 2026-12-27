@@ -87,6 +87,18 @@
     { id:'fridge', icon:'FR', name:'Fridge',        room:'Kitchen' },
     { id:'lock',   icon:'LK', name:'Front Door Lock', room:'Parlour', openable:true }
   ];
+  var ICONS = {
+    light:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c1 1 1 1.5 1 2.500h6c0-1 0-1.500 1-2.500A6 6 0 0 0 12 3Z"/>',
+    fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-2-6 4-8 4-4 0 2-2 3-4 4M14 12c6-2 8 4 4 4-2 0-3-2-4-4M12 14c2 6-4 8-4 4 0-2 2-3 4-4M10 12c-6 2-8-4-4-4 2 0 3 2 4 4"/>',
+    tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+    ac:'<rect x="3" y="5" width="18" height="8" rx="2"/><path d="M7 10h10M7 16l-1 3M12 16v3M17 16l1 3"/>',
+    door:'<path d="M3 21V8l9-4 9 4v13M7 21V11M12 21V11M17 21V11"/>',
+    socket:'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9 10v3M15 10v3"/>',
+    bedlight:'<path d="M8 3h8l3 8H5l3-8ZM12 11v9M8 21h8"/>',
+    pump:'<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11Z"/>',
+    fridge:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6v2M9 13v3"/>',
+    lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  };
   var SCENES = [
     { id:'welcome-home', icon:'WH', name:'Welcome Home' },
     { id:'movie-night',  icon:'MN', name:'Movie Night' },
@@ -98,6 +110,8 @@
   var state = { lang:'english', power:'nepa', arm:'disarmed', devices:{}, events:[], tv:null, routines:null, routineHistory:[], reminders:[], assistant:null };
   try {
     var saved = JSON.parse(localStorage.getItem('ulo-simple-app') || '{}');
+    if (saved.power) state.power = saved.power;
+    if (saved.reminders) state.reminders = saved.reminders;
     if (saved.lang && LANGS[saved.lang]) state.lang = saved.lang;
     if (saved.devices) state.devices = saved.devices;
     if (saved.arm) state.arm = saved.arm;
@@ -108,7 +122,7 @@
   } catch (e) { /* fresh state */ }
   DEVICES.forEach(function (d) { if (state.devices[d.id] === undefined) state.devices[d.id] = (d.id === 'fridge' || d.id === 'lock'); });
   function save() {
-    try { localStorage.setItem('ulo-simple-app', JSON.stringify({ lang:state.lang, devices:state.devices, arm:state.arm, tv:state.tv, routines:state.routines, routineHistory:state.routineHistory, assistant:state.assistant })); } catch (e) {}
+    try { localStorage.setItem('ulo-simple-app', JSON.stringify({ power:state.power, reminders:state.reminders, lang:state.lang, devices:state.devices, arm:state.arm, tv:state.tv, routines:state.routines, routineHistory:state.routineHistory, assistant:state.assistant })); } catch (e) {}
   }
   function L() { return LANGS[state.lang] || LANGS.english; }
   function t(en, pcm, lang) { return (lang || state.lang) === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
@@ -139,7 +153,9 @@
   }
   function applyAccountResult(res, goHome) {
     if (!res) return;
+    var wasSignedIn = accountStatus().signedIn;
     accountStore = res.store; saveAccounts(); renderAccount();
+    if (wasSignedIn && !accountStatus().signedIn) clearPrivateData();
     var el = $('#accountStatus'); if (el) el.textContent = res.message || '';
     var ob = $('#onboardingStatus'); if (ob) ob.textContent = res.ok ? '' : (res.message || '');
     if (res.message) say(res.message);
@@ -147,7 +163,15 @@
       state.lang = res.user.settings.language; save(); renderLang();
     }
     if (res.ok && goHome) enterApp();
-    else if (!accountStatus().signedIn) showOnboarding('signup');
+    else if (wasSignedIn && !accountStatus().signedIn) showOnboarding('signup');
+  }
+  function clearPrivateData() {
+    if (PA) { state.assistant = PA.createAssistantState({}); pendingHomeAction = null; renderAssistant(); }
+    $('#chat').innerHTML = ''; save();
+  }
+  function accountError() {
+    var msg = 'Ụlọ could not secure your password in this browser. Open the app over https and try again.';
+    $('#onboardingStatus').textContent = msg; $('#accountStatus').textContent = msg;
   }
 
   function showOnboarding(tab) {
@@ -235,13 +259,13 @@
         email:$('#obSignupEmail').value, password:$('#obSignupPassword').value,
         language:$('#obSignupLanguage').value, city:$('#obSignupCity').value,
         learningEnabled:$('#obSignupLearning').checked })
-        .then(function (res) { $('#obSignupPassword').value = ''; applyAccountResult(res, true); });
+        .then(function (res) { $('#obSignupPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
     });
     $('#obLoginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       AC.login(accountStore, { email:$('#obLoginEmail').value,
         password:$('#obLoginPassword').value })
-        .then(function (res) { $('#obLoginPassword').value = ''; applyAccountResult(res, true); });
+        .then(function (res) { $('#obLoginPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
     });
     $('#obGuestBtn').addEventListener('click', function () {
       applyAccountResult(AC.startGuest(accountStore), true);
@@ -261,13 +285,13 @@
         email:$('#signupEmail').value, password:$('#signupPassword').value,
         language:$('#signupLanguage').value, city:$('#signupCity').value,
         learningEnabled:$('#signupLearning').checked })
-        .then(function (res) { $('#signupPassword').value = ''; applyAccountResult(res, true); });
+        .then(function (res) { $('#signupPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
     });
     $('#loginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       AC.login(accountStore, { email:$('#loginEmail').value,
         password:$('#loginPassword').value })
-        .then(function (res) { $('#loginPassword').value = ''; applyAccountResult(res, true); });
+        .then(function (res) { $('#loginPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
     });
     $('#guestBtn').addEventListener('click', function () {
       applyAccountResult(AC.startGuest(accountStore), true);
@@ -299,7 +323,11 @@
     $('#teachBtn').addEventListener('click', function () {
       var res = AC.teachPhrase(accountStore, { phrase:$('#teachPhrase').value,
         action:$('#teachAction').value });
-      if (res.ok) { $('#teachPhrase').value = ''; $('#teachAction').value = ''; }
+      if (res.ok) {
+        var sel = $('#teachAction');
+        res.message = '🧠 Learned: “' + $('#teachPhrase').value.trim() + '” → ' + sel.options[sel.selectedIndex].text + '.';
+        $('#teachPhrase').value = '';
+      }
       applyAccountResult(res, false);
     });
     $('#forgetBtn').addEventListener('click', function () {
@@ -318,7 +346,7 @@
     $('#deleteAccountBtn').addEventListener('click', function () {
       if (!window.confirm('Delete your account, profile and learning from this device?')) return;
       AC.deleteAccount(accountStore, { password:$('#curPassword').value })
-        .then(function (res) { $('#curPassword').value = ''; applyAccountResult(res, false); });
+        .then(function (res) { $('#curPassword').value = ''; applyAccountResult(res, false); }).catch(accountError);
     });
     renderAccount();
   }
@@ -329,6 +357,7 @@
   function show(view) {
     $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + view); });
     $$('.bottomnav button').forEach(function (b) { b.classList.toggle('active', b.dataset.view === view); });
+    if (view === 'ask' && $('#toast')) $('#toast').hidden = true;
     window.scrollTo(0, 0);
   }
   $$('.bottomnav button').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.view); }); });
@@ -337,10 +366,10 @@
   /* ---------- devices ---------- */
   function tile(d) {
     var on = !!state.devices[d.id];
-    var label = d.openable ? (on ? 'LOCKED/CLOSED' : 'OPEN') : (on ? 'ON' : 'OFF');
+    var label = d.openable ? (on ? 'LOCKED' : 'OPEN') : (on ? 'ON' : 'OFF');
     return '<button type="button" class="tile' + (on ? ' on' : '') + '" data-device="' + d.id +
-      '" aria-pressed="' + on + '"><span class="state">' + label + '</span><span class="icon">' + d.icon +
-      '</span><strong>' + d.name + '</strong><small>' + d.room + '</small></button>';
+      '" aria-pressed="' + on + '"><span class="state">' + label + '</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICONS[d.id] +
+      '</svg></span><strong>' + d.name + '</strong><small>' + d.room + '</small></button>';
   }
   function renderDevices() {
     $('#favTiles').innerHTML = DEVICES.filter(function (d) { return d.fav; }).map(tile).join('');
@@ -351,14 +380,31 @@
         DEVICES.filter(function (d) { return d.room === r; }).map(tile).join('') + '</div></div>';
     }).join('');
     $$('[data-device]').forEach(function (b) {
-      b.addEventListener('click', function () { toggleDevice(b.dataset.device); });
+      b.addEventListener('click', function () {
+        var d = device(b.dataset.device);
+        if (d.openable && state.devices[d.id]) confirmOpen(d); else toggleDevice(d.id);
+      });
     });
   }
   function toggleDevice(id, force) {
     state.devices[id] = force !== undefined ? force : !state.devices[id];
-    save(); renderDevices();
+    if (id === 'tv' && state.tv) { state.tv.power = !!state.devices.tv; if (!state.tv.power) state.tv.playing = false; }
+    save(); renderDevices(); renderTv();
     return state.devices[id];
   }
+
+  /* Opening a gate or unlocking a door always needs a tap to confirm. */
+  function confirmOpen(d) {
+    $('#confirmText').textContent = t('Open ' + d.name + '?', 'You sure say make I open ' + d.name + '?');
+    $('#confirmSheet').hidden = false;
+    $('#confirmYes').onclick = function () {
+      $('#confirmSheet').hidden = true; toggleDevice(d.id, false);
+      say(replyPack(state.lang).opened(d.name));
+    };
+    $('#confirmNo').onclick = function () { $('#confirmSheet').hidden = true; };
+    $('#confirmNo').focus();
+  }
+  function canArm() { return !AC || AC.can(accountStore, 'alarm_control'); }
 
   /* ---------- scenes & power ---------- */
   function renderScenes() {
@@ -372,9 +418,10 @@
   function runScene(id) {
     if (id === 'welcome-home') { toggleDevice('light', true); toggleDevice('fan', true); }
     if (id === 'movie-night')  { toggleDevice('tv', true); if (R) runTv({ command:'open_app', app:'Netflix' }, true); toggleDevice('light', false); toggleDevice('ac', true); }
-    if (id === 'good-night')   { toggleDevice('light', false); toggleDevice('tv', false); if (R) runTv({ command:'power_off' }, true); toggleDevice('fan', true); setArm('home'); }
+    if (id === 'good-night')   { toggleDevice('light', false); toggleDevice('tv', false); if (R) runTv({ command:'power_off' }, true); toggleDevice('fan', true); if (canArm() && state.arm === 'disarmed') setArm('home'); }
     if (id === 'nepa-don-go')  { setPower('inverter'); toggleDevice('ac', false); toggleDevice('pump', false); }
     if (id === 'generator')    { setPower('generator'); }
+    if (id === 'nepa-don-come') { setPower('nepa'); }
     renderDevices();
   }
   function sceneReply(id, lang) {
@@ -384,14 +431,14 @@
     return (useLang === 'pidgin' ? 'Correct ✅ ' : '✅ ') + (pack.scene[id] || (s ? s.name : id)) + '.';
   }
   function setPower(p) {
-    state.power = p;
+    state.power = p; save();
     $('#powerLine').textContent = p === 'nepa' ? 'NEPA power on · Inverter 86%'
       : p === 'inverter' ? t('🔋 NEPA don go · Inverter 86% · load-shedding on','🔋 NEPA don go · Inverter na 86% · I don off heavy load')
       : t('⛽ Generator mode · fuel 62%','⛽ Generator dey run · fuel na 62%');
     $('#powerToggle').textContent = p === 'nepa' ? 'NEPA don go' : 'NEPA don come';
   }
   $('#powerToggle').addEventListener('click', function () {
-    if (state.power === 'nepa') { fireRoutines({ type:'power_nepa_out' }); runScene('nepa-don-go'); say(t('🔋 Inverter mode. AC and pump off to save battery.','🔋 Inverter don carry am. I don off AC and pump make battery last.')); }
+    if (state.power === 'nepa') { if (!fireRoutines({ type:'power_nepa_out' }).length) runScene('nepa-don-go'); say(t('🔋 Inverter mode. AC and pump off to save battery.','🔋 Inverter don carry am. I don off AC and pump make battery last.')); }
     else { fireRoutines({ type:'power_nepa_return' }); setPower('nepa'); say(t('⚡ NEPA don come!','⚡ NEPA don come o! Inverter dey charge now.')); }
   });
 
@@ -438,7 +485,8 @@
     $('#feedStatus').textContent = t('🚨 INTRUDER ALERT — siren sounding (simulated)','🚨 WAHALA FOR GATE — siren dey blow (na demo)');
     $('#secTitle').textContent = t('🚨 Intruder alert at gate','🚨 Person wey no suppose dey gate don show');
     logEvent(t('🚨 Intruder alert — person at gate, siren + snapshot sent (simulated)','🚨 Alert for gate — person dey there, siren and picture don go (na demo)'));
-    toggleDevice('light', true); renderDevices();
+    toggleDevice('light', true);
+    notify(t('Person at the gate while the alarm is armed.','Person dey gate and alarm don set.'));
     beep();
   }
   function clearAlert(note) {
@@ -503,15 +551,15 @@
   function renderRoutines() {
     var el = $('#routineChips'); if (!el || !R) return;
     el.innerHTML = state.routines.map(function (r) {
-      return '<button type="button" data-routine="' + r.id + '" aria-pressed="' + r.enabled + '">' +
-        r.icon + ' ' + r.name + (r.enabled ? '' : ' (off)') + '</button>';
+      return '<button type="button" data-routine="' + escapeHtml(r.id) + '" aria-pressed="' + r.enabled + '">' +
+        escapeHtml(r.icon) + ' ' + escapeHtml(r.name) + (r.enabled ? '' : ' (off)') + '</button>';
     }).join('');
     $$('[data-routine]').forEach(function (b) {
       b.addEventListener('click', function () { fireRoutines({ type:'manual', routineId:b.dataset.routine }); });
     });
     var hist = $('#routineHistory');
     if (hist) hist.innerHTML = state.routineHistory.slice(0, 5).map(function (h) {
-      return '<li>⚡ ' + h.name + '<small>' + h.time + ' · ' + h.steps + ' steps · simulated</small></li>';
+      return '<li>⚡ ' + escapeHtml(h.name) + '<small>' + escapeHtml(h.time) + ' · ' + h.steps + ' steps · simulated</small></li>';
     }).join('');
   }
   function executeRoutinePlan(plan) {
@@ -521,10 +569,10 @@
       else if (a.type === 'scene') runScene(a.scene);
       else if (a.type === 'tv') notes.push(runTv({ command:a.command, app:a.app, volume:a.volume, channel:a.channel, input:a.input }, true));
       else if (a.type === 'power_mode') setPower(a.mode);
-      else if (a.type === 'arm') setArm(a.mode);
+      else if (a.type === 'arm') { if (canArm()) setArm(a.mode); else notes.push('🔐 Alarm is for members only.'); }
       else if (a.type === 'camera') logEvent('📷 Camera watch (routine, simulated)');
       else if (a.type === 'reminder' || a.type === 'timer' || a.type === 'alarm_clock') {
-        state.reminders.push({ text:a.text || a.type, minutes:a.minutes || 0, at:Date.now() });
+        if (a.minutes) state.reminders.push({ text:a.text || 'Reminder', due:Date.now() + a.minutes * 60000 });
         notes.push('⏰ ' + (a.text || 'Reminder') + (a.minutes ? ' in ' + a.minutes + ' min' : '') + ' (simulated)');
       }
       else if (a.type === 'music' || a.type === 'radio') notes.push('🎵 ' + (a.station || a.text || 'Music/radio') + ' (simulated)');
@@ -594,6 +642,33 @@
     }, 30000);
   })();
 
+  // Timers and reminders now actually ring (while the app is open).
+  setInterval(function () {
+    var now = Date.now();
+    var due = state.reminders.filter(function (x) { return x.due && x.due <= now; });
+    if (!due.length) return;
+    state.reminders = state.reminders.filter(function (x) { return !(x.due && x.due <= now); });
+    save();
+    due.forEach(function (x) { say('⏰ ' + x.text); notify(x.text); beep(); });
+  }, 5000);
+  function memberSettings() {
+    var st = accountStatus();
+    return st.signedIn && st.user ? st.user.settings : null;
+  }
+  function notify(body) {
+    var s = memberSettings();
+    if (s && !s.notifications) return;
+    if (!window.Notification || Notification.permission !== 'granted') return;
+    try { new Notification('Ụlọ AI', { body:body, icon:'assets/icons/icon-192.png' }); } catch (e) {}
+  }
+  function quietNow(range) {
+    var m = String(range || '').match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+    if (!m) return false;
+    var d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    var from = +m[1] * 60 + +m[2], to = +m[3] * 60 + +m[4];
+    return from <= to ? now >= from && now < to : now >= from || now < to;
+  }
+
   /* ---------- personal assistant: phone pairing, calls, calendar/tasks,
      reservations and whole-home monitoring (simulated; real pairing via
      the Ụlọ phone app + Bridge, per-permission opt-in only) ---------- */
@@ -622,6 +697,7 @@
     }).join('');
     $$('[data-permission]').forEach(function (box) {
       box.addEventListener('change', function () {
+        if (!requireMember('personal_assistant')) { box.checked = !box.checked; return; }
         applyAssistantResult(PA.setPermission(state.assistant, box.dataset.permission, box.checked));
       });
     });
@@ -653,7 +729,7 @@
     return res;
   }
   function runAssistantAction(action) {
-    if (!PA) return;
+    if (!PA || !requireMember('personal_assistant')) return;
     var a = state.assistant;
     if (action === 'nkechi_call' || action === 'cooking_hot' ||
         action === 'shower_left_on' || action === 'briefing' || action === 'reservation') {
@@ -716,7 +792,11 @@
     else if (p.intent === 'cooking_check') applyAssistantResult(PA.simulateScenario(a, 'cooking_hot'));
     else if (p.intent === 'shower_check') applyAssistantResult(PA.simulateScenario(a, 'shower_left_on'));
     else if (p.intent === 'home_action') {
-      if (p.confirmed) applyAssistantResult(PA.applyHomeAction(a, p.action, true));
+      if (p.action === 'confirm_pending') {
+        if (pendingHomeAction) runAssistantAction(pendingHomeAction);
+        else say(t('Nothing is waiting for you to confirm.','Nothing dey wait make you confirm.'));
+      }
+      else if (p.confirmed) applyAssistantResult(PA.applyHomeAction(a, p.action, true));
       else runAssistantAction(p.action);
     }
     else if (p.intent === 'home_check') {
@@ -734,10 +814,34 @@
     div.className = 'msg ' + who; div.textContent = text;
     $('#chat').appendChild(div); div.scrollIntoView({ block:'nearest' });
   }
-  function say(text) { bubble(text, 'ai'); }
+  function say(text) {
+    bubble(text, 'ai');
+    var s = memberSettings();
+    if (speakNext && s && s.voiceReplies && !quietNow(s.quietHours) && window.speechSynthesis) {
+      var u = new SpeechSynthesisUtterance(String(text).replace(/[^\p{L}\p{M}\p{N}\s.,!?%₦'-]/gu, ''));
+      u.lang = 'en-NG'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    }
+    // Show the reply when the person is not on the Ask screen.
+    if (!$('#view-ask').classList.contains('active')) toast(text);
+  }
+  var speakNext = false, toastTimer = null;
+  function toast(text) {
+    var el = $('#toast'); el.textContent = text; el.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 3500);
+  }
+  function taughtCommands() {
+    var st = accountStatus();
+    if (!st.signedIn || !st.user) return [];
+    return st.user.learning.taughtPhrases.map(function (x) {
+      var m = x.action.match(/^(turn_on|turn_off|open|close|scene|arm_alarm):([\w-]*)$/);
+      var p = m ? { intent:m[1], device:m[1] === 'scene' ? null : m[2], scene:m[1] === 'scene' ? m[2] : null }
+        : window.UloParser.parseCommand(x.action);
+      return { phrase:x.phrase, intent:p.intent, device:p.device, scene:p.scene };
+    }).filter(function (x) { return x.intent !== 'unknown'; });
+  }
   function handleCommand(raw) {
     bubble(raw, 'me');
-    var p = window.UloParser.parseCommand(raw, { preferredLanguage: state.lang });
+    var p = window.UloParser.parseCommand(raw, { preferredLanguage: state.lang, learned: taughtCommands() });
     // Auto-detection wins for this reply; state.lang (the saved default/UI
     // language) is deliberately NOT changed, so the next utterance is
     // detected afresh and can switch straight back.
@@ -748,13 +852,14 @@
     recordLearning({ language: lang, device: p.device || null, scene: p.scene || null });
     if (handlePersonalCommand(raw)) return;
     var d = p.device ? device(p.device) : null;
+    if (p.intent === 'negated') return say(t('Okay, I will not do that.','Okay, I no go do am.'));
     if (p.intent === 'tv_command') { runTv({ command:p.tvCommand, app:p.app, channel:p.channel, input:p.input }); return; }
     if (p.intent === 'routine') { var plans = fireRoutines({ type:'manual', routineId:p.routineId });
       if (!plans.length) say(rl.unknown); return; }
     if (p.intent === 'greeting') return say(rl.hello);
     if (p.intent === 'scene') { runScene(p.scene); return say(sceneReply(p.scene, lang)); }
     if (p.intent === 'energy_status') return say(pack.energy(state.power));
-    if (p.intent === 'arm_alarm') { setArm('away'); return say(pack.armed); }
+    if (p.intent === 'arm_alarm') { if (!requireMember('alarm_control')) return; setArm('away'); return say(pack.armed); }
     if (p.intent === 'disarm_alarm') { if (!requireMember('alarm_control')) return; setArm('disarmed'); clearAlert(t('🔓 Alarm disarmed by voice (app-confirmed in real home)','🔓 Na voice off alarm (for real house, app go confirm am)')); return say(pack.disarmed); }
     if (p.intent === 'camera_status') { show('camera'); return say(alertActive ? pack.cameraAlert : pack.cameraClear); }
     if ((p.intent === 'turn_on' || p.intent === 'turn_off') && d) {
@@ -762,9 +867,11 @@
       return say((p.intent === 'turn_on' ? rl.on : rl.off) + ' ' + d.name);
     }
     if (p.intent === 'open' || p.intent === 'close') {
-      var target = d && d.openable ? d : device('door');
-      toggleDevice(target.id, p.intent === 'close');
-      return say(p.intent === 'open' ? pack.opened(target.name) : pack.closed(target.name));
+      var target = d && d.openable ? d : (d ? null : device('door'));
+      if (!target) return say(rl.unknown);
+      if (p.intent === 'open') { confirmOpen(target); return say(t('Tap “Yes, open” to confirm.','Tap “Yes, open” make I open am.')); }
+      toggleDevice(target.id, true);
+      return say(pack.closed(target.name));
     }
     if (p.intent === 'device_query' && d) return say(pack.state(d.name, !!state.devices[d.id]));
     return say(rl.unknown);
@@ -772,14 +879,14 @@
   $('#cmdForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = $('#cmdInput').value.trim(); if (!v) return;
-    $('#cmdInput').value = ''; handleCommand(v);
+    $('#cmdInput').value = ''; speakNext = true; handleCommand(v); speakNext = false;
   });
   $('#micBtn').addEventListener('click', function () {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { say(replyPack(state.lang).micError); return; }
     var r = new SR();
     r.lang = { igbo:'ig-NG', yoruba:'yo-NG', hausa:'ha-NG', pidgin:'en-NG', english:'en-NG' }[state.lang];
-    r.onresult = function (e) { handleCommand(e.results[0][0].transcript); };
+    r.onresult = function (e) { speakNext = true; handleCommand(e.results[0][0].transcript); speakNext = false; };
     r.onerror = function () { say(replyPack(state.lang).noHear); };
     r.start();
   });
@@ -961,7 +1068,35 @@
     });
   })();
 
+  /* ---------- Ask sub-tabs ---------- */
+  $$('[data-panel]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('[data-panel]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      $$('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + b.dataset.panel); });
+    });
+  });
+
+  /* ---------- plans (payments stay off until config.js has a checkout link) ---------- */
+  var CFG = window.UloConfig || {};
+  if (CFG.plusPrice) $('#plusPrice').textContent = CFG.plusPrice;
+  if (CFG.plusCheckoutUrl) $('#plusBtn').textContent = 'Subscribe to Ụlọ Plus';
+  $('#plusBtn').addEventListener('click', function () {
+    if (CFG.plusCheckoutUrl) window.open(CFG.plusCheckoutUrl, '_blank', 'noopener');
+    else window.location.href = 'mailto:' + (CFG.contactEmail || 'cybertechxengineering@gmail.com') +
+      '?subject=' + encodeURIComponent('Ụlọ Plus waiting list');
+  });
+  $('#saveSettingsBtn').addEventListener('click', function () {
+    if ($('#setNotifications').checked && window.Notification && Notification.permission === 'default') Notification.requestPermission();
+  });
+
   /* ---------- PWA ---------- */
+  var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var hintSeen = false; try { hintSeen = !!localStorage.getItem('ulo-ios-hint'); } catch (e) {}
+  if (isIos && !standalone && !hintSeen) $('#iosHint').hidden = false;
+  $('#iosHintClose').addEventListener('click', function () {
+    $('#iosHint').hidden = true; try { localStorage.setItem('ulo-ios-hint', '1'); } catch (e) {}
+  });
   var deferredInstall = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferredInstall = e; $('#installBtn').hidden = false;
@@ -976,7 +1111,8 @@
   }
 
   /* ---------- init ---------- */
-  initAccounts(); renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa'); renderRoutines(); renderTv(); renderAssistant(); renderAccount();
+  initAccounts(); renderLang(); renderDevices(); renderScenes(); renderArm(); renderRoutines(); renderTv(); renderAssistant(); renderAccount(); setPower(state.power);
+  var start = location.hash.slice(1); if (start === 'ask' || start === 'camera') show(start);
   logEvent(t('Gate camera connected (simulated)','Gate kamera don connect (na demo)'));
   if (accountStatus().signedIn) { document.body.classList.remove('auth-locked'); say(L().hello); }
   else showOnboarding('signup');
