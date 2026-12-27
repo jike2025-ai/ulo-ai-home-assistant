@@ -1,7 +1,8 @@
 # Accounts, profile, settings & self-learning
 
 Ụlọ AI is a professional product, so the app now has real account
-structure: sign up / sign in by email, a temporary guest mode, a user
+structure: a welcome-first entry screen (introduction, then register /
+ sign in / guest), a feature-limited guest mode with no time limit, a user
 profile, settings, and a self-learning profile connected to the account.
 
 ## Honest status: local-first simulation
@@ -33,14 +34,15 @@ require the current password.
 
 ## Roles
 
-### Guest (temporary, limited)
+### Guest (limited features, no time limit)
 
-- Starts instantly, no email; session expires after **2 hours**.
+- Starts instantly, no email; **no time limit** — guest access is
+  limited by features, not by the clock.
 - Can: control devices, run scenes/routines, Smart TV, gestures/sound/
   taps, Ask Ụlọ, view the camera.
 - Cannot: pair a phone, use the personal assistant/reservations, create
   routines, arm/disarm the alarm, edit profile/settings, or teach/learn.
-- Nothing personal is kept when the guest session ends.
+- Nothing personal is kept; ending guest mode returns to the welcome screen.
 
 ### Member (registered account, full access)
 

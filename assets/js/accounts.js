@@ -10,7 +10,7 @@
    important password here. See docs/ACCOUNTS_AND_PROFILE.md.
 
    Roles:
-   - guest:  temporary session (default 2 hours), basic home control,
+   - guest:  no time limit, limited features: basic home control,
              scenes, TV, gestures and Ask Ụlọ. No phone pairing, no
              routine creation, no camera/alarm changes, no learning,
              nothing personal is kept when the session ends.
@@ -19,7 +19,7 @@
 (function (global) {
   'use strict';
 
-  var GUEST_TTL_MS = 2 * 60 * 60 * 1000;
+  var GUEST_TTL_MS = null; // guests are feature-limited, never time-limited
   var MEMBER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
   var DEFAULT_ITERATIONS = 210000;
   var LANGUAGES = ['igbo', 'yoruba', 'hausa', 'pidgin', 'english'];
@@ -184,7 +184,7 @@
       store.session = { role: input.session.role,
         userId: input.session.userId || null,
         startedAt: input.session.startedAt || null,
-        expiresAt: input.session.expiresAt || null };
+        expiresAt: input.session.role === 'guest' ? null : (input.session.expiresAt || null) };
     }
     return store;
   }
@@ -228,8 +228,8 @@
     return CAPABILITIES[st.role].indexOf(capability) !== -1;
   }
   function gateMessage(capability) {
-    return '🔐 ' + (CAPABILITY_LABELS[capability] || capability) +
-      ' is for registered Ụlọ members. Guests get temporary basic access — ' +
+    return '' + (CAPABILITY_LABELS[capability] || capability) +
+      ' is for registered Ụlọ members. Guest access is limited to basic features — ' +
       'create a free account in Profile to unlock full access.';
   }
 
@@ -263,7 +263,7 @@
       s.session = { role: 'member', userId: user.id, startedAt: now,
         expiresAt: now + MEMBER_TTL_MS };
       return { ok: true, store: s, user: publicUser(user),
-        message: '🎉 Welcome to Ụlọ AI, ' + user.profile.preferredName +
+        message: 'Welcome to Ụlọ AI, ' + user.profile.preferredName +
           '! Your member account is ready (saved on this device for now).' };
     });
   }
@@ -285,17 +285,17 @@
         s.session = { role: 'member', userId: user.id, startedAt: now,
           expiresAt: now + MEMBER_TTL_MS };
         return { ok: true, store: s, user: publicUser(user),
-          message: '👋 Welcome back, ' + user.profile.preferredName + '!' };
+          message: 'Welcome back, ' + user.profile.preferredName + '!' };
       });
   }
   function startGuest(store, opts) {
     var s = createStore(clone(store));
     var now = nowMs(opts);
     s.session = { role: 'guest', userId: null, startedAt: now,
-      expiresAt: now + GUEST_TTL_MS };
+      expiresAt: null };
     return { ok: true, store: s,
-      message: '👤 Guest mode: temporary basic access for 2 hours. ' +
-        'Create an account in Profile for full access, profile, settings and self-learning.' };
+      message: 'Guest mode: limited features, no time limit. ' +
+        'Create an account for full access, profile, settings and self-learning.' };
   }
   function logout(store) {
     var s = createStore(clone(store));

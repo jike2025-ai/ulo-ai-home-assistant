@@ -76,23 +76,23 @@
   function replyPack(lang) { return REPLY[lang] || REPLY.english; }
 
   var DEVICES = [
-    { id:'light',  icon:'💡', name:'Parlour Light', room:'Parlour',  fav:true },
-    { id:'fan',    icon:'🌀', name:'Parlour Fan',   room:'Parlour',  fav:true },
-    { id:'tv',     icon:'📺', name:'TV',            room:'Parlour',  fav:true },
-    { id:'ac',     icon:'❄️', name:'AC',            room:'Bedroom',  fav:true },
-    { id:'door',   icon:'🚪', name:'Gate',          room:'Compound', fav:true, openable:true },
-    { id:'socket', icon:'🔌', name:'Smart Socket',  room:'Kitchen',  fav:true },
-    { id:'bedlight', icon:'🛏️', name:'Bedroom Light', room:'Bedroom' },
-    { id:'pump',   icon:'💧', name:'Water Pump',    room:'Compound' },
-    { id:'fridge', icon:'🧊', name:'Fridge',        room:'Kitchen' },
-    { id:'lock',   icon:'🔐', name:'Front Door Lock', room:'Parlour', openable:true }
+    { id:'light',  icon:'LT', name:'Parlour Light', room:'Parlour',  fav:true },
+    { id:'fan',    icon:'FN', name:'Parlour Fan',   room:'Parlour',  fav:true },
+    { id:'tv',     icon:'TV', name:'TV',            room:'Parlour',  fav:true },
+    { id:'ac',     icon:'AC', name:'AC',            room:'Bedroom',  fav:true },
+    { id:'door',   icon:'GT', name:'Gate',          room:'Compound', fav:true, openable:true },
+    { id:'socket', icon:'SK', name:'Smart Socket',  room:'Kitchen',  fav:true },
+    { id:'bedlight', icon:'BL', name:'Bedroom Light', room:'Bedroom' },
+    { id:'pump',   icon:'WP', name:'Water Pump',    room:'Compound' },
+    { id:'fridge', icon:'FR', name:'Fridge',        room:'Kitchen' },
+    { id:'lock',   icon:'LK', name:'Front Door Lock', room:'Parlour', openable:true }
   ];
   var SCENES = [
-    { id:'welcome-home', icon:'🏠', name:'Welcome Home' },
-    { id:'movie-night',  icon:'🎬', name:'Movie Night' },
-    { id:'good-night',   icon:'🌙', name:'Good Night' },
-    { id:'nepa-don-go',  icon:'🔋', name:'NEPA Don Go' },
-    { id:'generator',    icon:'⛽', name:'Generator' }
+    { id:'welcome-home', icon:'WH', name:'Welcome Home' },
+    { id:'movie-night',  icon:'MN', name:'Movie Night' },
+    { id:'good-night',   icon:'GN', name:'Good Night' },
+    { id:'nepa-don-go',  icon:'NEPA', name:'NEPA Don Go' },
+    { id:'generator',    icon:'GEN', name:'Generator' }
   ];
 
   var state = { lang:'english', power:'nepa', arm:'disarmed', devices:{}, events:[], tv:null, routines:null, routineHistory:[], reminders:[], assistant:null };
@@ -114,7 +114,7 @@
   function t(en, pcm, lang) { return (lang || state.lang) === 'pidgin' ? pcm : en; } // Pidgin stays Pidgin all through (Philip Nuhu feedback)
   /* ---------- accounts, profile, settings & self-learning ----------
      Local-first simulation (accounts.js): email signup/login with salted
-     PBKDF2 password hashes, temporary guest, member profile/settings and
+     PBKDF2 password hashes, feature-limited guest (no time limit), member profile/settings and
      opt-in learning. Real server accounts arrive in Phase 2.3. */
   var AC = window.UloAccounts;
   var accountStore = AC ? AC.createStore({}) : null;
@@ -129,7 +129,7 @@
     if (!AC) return true;
     if (AC.can(accountStore, capability)) return true;
     say(AC.gateMessage(capability));
-    show('profile');
+    if (accountStatus().signedIn) show('profile'); else showOnboarding('signup');
     return false;
   }
   function recordLearning(event) {
@@ -141,12 +141,30 @@
     if (!res) return;
     accountStore = res.store; saveAccounts(); renderAccount();
     var el = $('#accountStatus'); if (el) el.textContent = res.message || '';
+    var ob = $('#onboardingStatus'); if (ob) ob.textContent = res.ok ? '' : (res.message || '');
     if (res.message) say(res.message);
     if (res.ok && res.user) {
       state.lang = res.user.settings.language; save(); renderLang();
     }
-    if (res.ok && goHome) show('home');
+    if (res.ok && goHome) enterApp();
+    else if (!accountStatus().signedIn) showOnboarding('signup');
   }
+
+  function showOnboarding(tab) {
+    document.body.classList.add('auth-locked');
+    var titles = { signup:['Create your account','Full access: phone pairing, personal assistant, routines, security control, profile, settings and self-learning.'],
+      login:['Welcome back','Sign in to your Ụlọ home, profile, settings and self-learning.'],
+      guest:['Continue as guest','No time limit. Guest access is limited to basic features; members unlock the full Ụlọ experience.'] };
+    tab = titles[tab] ? tab : 'signup';
+    $$('[data-ob-tab]').forEach(function (b) { b.classList.toggle('active', b.dataset.obTab === tab); });
+    $('#obSignupForm').hidden = tab !== 'signup';
+    $('#obLoginForm').hidden = tab !== 'login';
+    $('#obGuestPanel').hidden = tab !== 'guest';
+    $('#onboardingTitle').textContent = titles[tab][0];
+    $('#onboardingSub').textContent = titles[tab][1];
+    window.scrollTo(0, 0);
+  }
+  function enterApp() { document.body.classList.remove('auth-locked'); show('home'); }
   function renderAccount() {
     if (!AC || !$('#accountChip')) return;
     var st = accountStatus();
@@ -155,19 +173,18 @@
     $('#memberPanel').hidden = !(st.signedIn && st.role === 'member');
     $('#guestPanelActive').hidden = !(st.signedIn && st.role === 'guest');
     if (!st.signedIn) {
-      chip.textContent = st.expired ? '👤 Session ended — sign in / create account'
-        : '👤 Sign in / Create account / Guest';
+      chip.textContent = st.expired ? 'Session ended — sign in / create account'
+        : 'Sign in / Create account / Guest';
       if (st.expired && st.message) $('#accountStatus').textContent = st.message;
       return;
     }
     if (st.role === 'guest') {
-      var mins = Math.max(0, Math.round((st.msLeft || 0) / 60000));
-      chip.textContent = '👤 Guest · basic access · ' + mins + ' min left — tap for full access';
-      $('#guestExpiry').textContent = 'Temporary session · about ' + mins + ' minutes left';
+      chip.textContent = 'Guest · limited features · no time limit — tap for full access';
+      $('#guestExpiry').textContent = 'Limited features · no time limit';
       return;
     }
     var u = st.user, p = u.profile, s = u.settings;
-    chip.textContent = '👤 ' + p.displayName + ' · Member · ' + p.homeName;
+    chip.textContent = p.displayName + ' · Member · ' + p.homeName;
     var avatar = $('#profileAvatar');
     avatar.textContent = p.avatarInitials; avatar.style.background = p.avatarColor;
     $('#profileName').textContent = p.displayName;
@@ -206,6 +223,30 @@
   function initAccounts() {
     if (!AC || !$('#accountChip')) return;
     $('#accountChip').addEventListener('click', function () { show('profile'); });
+    $$('[data-ob-tab]').forEach(function (b) {
+      b.addEventListener('click', function () { showOnboarding(b.dataset.obTab); });
+    });
+    $$('[data-ob-switch]').forEach(function (b) {
+      b.addEventListener('click', function () { showOnboarding(b.dataset.obSwitch); });
+    });
+    $('#obSignupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      AC.register(accountStore, { name:$('#obSignupName').value,
+        email:$('#obSignupEmail').value, password:$('#obSignupPassword').value,
+        language:$('#obSignupLanguage').value, city:$('#obSignupCity').value,
+        learningEnabled:$('#obSignupLearning').checked })
+        .then(function (res) { $('#obSignupPassword').value = ''; applyAccountResult(res, true); });
+    });
+    $('#obLoginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      AC.login(accountStore, { email:$('#obLoginEmail').value,
+        password:$('#obLoginPassword').value })
+        .then(function (res) { $('#obLoginPassword').value = ''; applyAccountResult(res, true); });
+    });
+    $('#obGuestBtn').addEventListener('click', function () {
+      applyAccountResult(AC.startGuest(accountStore), true);
+    });
+
     $$('[data-auth-tab]').forEach(function (b) {
       b.addEventListener('click', function () {
         $$('[data-auth-tab]').forEach(function (x) { x.classList.toggle('active', x === b); });
@@ -236,9 +277,7 @@
     });
     $('#guestUpgradeBtn').addEventListener('click', function () {
       applyAccountResult(AC.logout(accountStore), false);
-      $$('[data-auth-tab]').forEach(function (x) {
-        if (x.dataset.authTab === 'signup') x.click();
-      });
+      showOnboarding('signup');
     });
     $('#profileForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -324,7 +363,7 @@
   /* ---------- scenes & power ---------- */
   function renderScenes() {
     $('#sceneRow').innerHTML = SCENES.map(function (s) {
-      return '<button type="button" data-scene="' + s.id + '">' + s.icon + ' ' + s.name + '</button>';
+      return '<button type="button" data-scene="' + s.id + '">' + s.name + '</button>';
     }).join('');
     $$('[data-scene]').forEach(function (b) {
       b.addEventListener('click', function () { runScene(b.dataset.scene); say(sceneReply(b.dataset.scene)); });
@@ -346,7 +385,7 @@
   }
   function setPower(p) {
     state.power = p;
-    $('#powerLine').textContent = p === 'nepa' ? '⚡ NEPA dey · Inverter 86%'
+    $('#powerLine').textContent = p === 'nepa' ? 'NEPA power on · Inverter 86%'
       : p === 'inverter' ? t('🔋 NEPA don go · Inverter 86% · load-shedding on','🔋 NEPA don go · Inverter na 86% · I don off heavy load')
       : t('⛽ Generator mode · fuel 62%','⛽ Generator dey run · fuel na 62%');
     $('#powerToggle').textContent = p === 'nepa' ? 'NEPA don go' : 'NEPA don come';
@@ -368,7 +407,6 @@
     var armed = state.arm !== 'disarmed';
     $('#secTitle').textContent = armed ? t('Alarm armed · ','Alarm don set · ') + (state.arm === 'home' ? t('Home','For house') : t('Away','Nobody for house')) : t('Alarm disarmed','Alarm never set');
     $('#secSub').textContent = armed ? t('Gate camera monitoring · tap for Camera','Gate kamera dey watch · tap make you see am') : t('Tap to open Camera & security','Tap make you open kamera and security');
-    $('#secIcon').textContent = armed ? '🛡️' : '🔓';
     $('#securityCard').classList.toggle('armed', armed);
     save();
   }
@@ -721,14 +759,14 @@
     if (p.intent === 'camera_status') { show('camera'); return say(alertActive ? pack.cameraAlert : pack.cameraClear); }
     if ((p.intent === 'turn_on' || p.intent === 'turn_off') && d) {
       toggleDevice(d.id, p.intent === 'turn_on');
-      return say((p.intent === 'turn_on' ? rl.on : rl.off) + ' ' + d.icon + ' ' + d.name);
+      return say((p.intent === 'turn_on' ? rl.on : rl.off) + ' ' + d.name);
     }
     if (p.intent === 'open' || p.intent === 'close') {
       var target = d && d.openable ? d : device('door');
       toggleDevice(target.id, p.intent === 'close');
       return say(p.intent === 'open' ? pack.opened(target.name) : pack.closed(target.name));
     }
-    if (p.intent === 'device_query' && d) return say(d.icon + ' ' + pack.state(d.name, !!state.devices[d.id]));
+    if (p.intent === 'device_query' && d) return say(pack.state(d.name, !!state.devices[d.id]));
     return say(rl.unknown);
   }
   $('#cmdForm').addEventListener('submit', function (e) {
@@ -790,7 +828,7 @@
     gestureStatus(a.label + (source ? ' · ' + source : ''));
     if (a.type === 'toggle') {
       var on = toggleDevice(a.device); var d = device(a.device);
-      say(a.label + ' — ' + d.icon + ' ' + d.name + ' ' + (on ? 'ON' : 'OFF'));
+      say(a.label + ' — ' + d.name + ' ' + (on ? 'ON' : 'OFF'));
     } else if (a.type === 'scene') { runScene(a.scene); say(a.label + ' — ' + sceneReply(a.scene)); }
     else if (a.type === 'camera') { show('camera'); say(a.label); }
     else if (a.type === 'greeting') { say(L().hello); }
@@ -939,6 +977,7 @@
 
   /* ---------- init ---------- */
   initAccounts(); renderLang(); renderDevices(); renderScenes(); renderArm(); setPower('nepa'); renderRoutines(); renderTv(); renderAssistant(); renderAccount();
-  logEvent(t('📷 Gate camera connected (simulated)','📷 Gate kamera don connect (na demo)'));
-  say(L().hello);
+  logEvent(t('Gate camera connected (simulated)','Gate kamera don connect (na demo)'));
+  if (accountStatus().signedIn) { document.body.classList.remove('auth-locked'); say(L().hello); }
+  else showOnboarding('signup');
 })();

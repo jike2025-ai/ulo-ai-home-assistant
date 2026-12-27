@@ -1,6 +1,6 @@
 /* Ụlọ AI PWA service worker — caches the app shell so the installed app
    opens fast and offline. Bump CACHE when app files change. */
-var CACHE = 'ulo-ai-app-v7';
+var CACHE = 'ulo-ai-app-v8';
 var SHELL = [
   './app.html',
   './assets/css/app.css',

@@ -100,7 +100,7 @@ const NOW = 1767000000000;
     'old password no longer works');
   store = (await A.login(store, { email: 'judah@example.com', password: 'new-home-2027' }, { now: NOW })).store;
 
-  // Guest: temporary, limited, expires, never learns, no profile/settings.
+  // Guest: limited features, NO time limit, never learns, no profile/settings.
   let g = A.startGuest(A.createStore({ users: store.users }), { now: NOW });
   ok(g.ok && A.sessionStatus(g.store, { now: NOW }).role === 'guest', 'guest session starts');
   ok(A.can(g.store, 'home_control', { now: NOW }) && A.can(g.store, 'ask', { now: NOW }),
@@ -112,9 +112,12 @@ const NOW = 1767000000000;
   ok(/registered Ụlọ members/.test(A.gateMessage('phone_pairing')), 'gate message explains member unlock');
   ok(!A.updateProfile(g.store, { displayName: 'Guest X' }, { now: NOW }).ok, 'guest has no profile');
   ok(!A.recordInteraction(g.store, { language: 'igbo' }, { now: NOW }).learned, 'guest never learns');
-  const later = NOW + A.GUEST_TTL_MS + 1;
-  const expired = A.sessionStatus(g.store, { now: later });
-  ok(!expired.signedIn && expired.expired, 'guest session expires after TTL');
+  ok(A.GUEST_TTL_MS === null && g.store.session.expiresAt === null, 'guest has no expiry');
+  const muchLater = NOW + 365 * 24 * 60 * 60 * 1000;
+  ok(A.sessionStatus(g.store, { now: muchLater }).signedIn, 'guest still signed in a year later (no time limit)');
+  const legacy = A.createStore({ users: [], session: { role: 'guest', startedAt: NOW, expiresAt: NOW + 1000 } });
+  ok(legacy.session.expiresAt === null && A.sessionStatus(legacy, { now: muchLater }).signedIn,
+    'legacy 2-hour guest sessions migrate to no expiry');
   ok(A.personalGreeting(g.store, 'Welcome home', { now: NOW }) === 'Welcome home, Guest',
     'guest greeting');
 
@@ -140,6 +143,20 @@ const NOW = 1767000000000;
   ok(html.includes('type="password"') && html.includes('autocomplete="new-password"'),
     'password fields use proper autocomplete');
   ok(html.includes('assets/js/accounts.js'), 'accounts engine loaded');
+  // Welcome-first professional entry: intro, then register/login/guest.
+  ok(html.includes('id="onboarding"') && html.includes('Your home.') &&
+     html.includes('Speaks your language') && html.includes('Built for NEPA reality'),
+    'welcome introduction is the first screen');
+  ok(html.includes('id="obSignupForm"') && html.includes('id="obLoginForm"') &&
+     html.includes('id="obGuestBtn"') && html.includes('data-ob-tab="guest"'),
+    'onboarding register/sign-in/guest');
+  ok(html.includes('no time limit') && !/2 hours/.test(html), 'guest copy: no time limit, no 2-hour cap');
+  ok(html.indexOf('id="onboarding"') < html.indexOf('id="appShell"'), 'welcome comes before the app shell');
+  ok(app.includes('showOnboarding') && app.includes('auth-locked') && app.includes('enterApp'),
+    'signed-out launches are gated to onboarding');
+  ok(!/min left/.test(app) && !/GUEST_TTL_MS \+/.test(app), 'no guest countdown anywhere');
+  ok(css.includes('.onboarding') && css.includes('.welcome-panel') && css.includes('.auth-shell'),
+    'premium onboarding styling');
   ok(app.includes('UloAccounts') && app.includes('ulo-accounts-v1'), 'app persists accounts locally');
   ok(app.includes("requireMember('phone_pairing')") &&
      app.includes("requireMember('routines_create')") &&
@@ -147,7 +164,7 @@ const NOW = 1767000000000;
   ok(app.includes('recordLearning'), 'commands feed self-learning');
   ok(css.includes('.auth-card') && css.includes('.profile-head') &&
      css.includes('repeat(5,1fr)'), 'professional account styling + 5-tab nav');
-  ok(sw.includes('accounts.js') && /ulo-ai-app-v7/.test(sw), 'service worker caches accounts, v7');
+  ok(sw.includes('accounts.js') && /ulo-ai-app-v8/.test(sw), 'service worker caches accounts, v8');
   ok(/PBKDF2/.test(docs) && /never.*plaintext/i.test(docs) && /guest/i.test(docs),
     'docs explain hashing + guest limits');
   ok(/accounts/i.test(readme), 'README mentions accounts');

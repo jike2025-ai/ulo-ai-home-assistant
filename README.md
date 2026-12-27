@@ -31,7 +31,7 @@ each person (with permission) the way a good house help learns the house.
 **📱 Simple app (installable PWA): https://jike2025-ai.github.io/ulo-ai-home-assistant/app.html**
 
 Home · Rooms · Camera · Ask Ụlọ · Profile — big tiles, language selector on top,
-email sign-up/sign-in, temporary guest mode, user profile, settings and
+welcome-first register/sign-in, feature-limited guest mode (no time limit), user profile, settings and
 opt-in self-learning tied to your account (local-first simulation; see
 [Accounts & Profile](docs/ACCOUNTS_AND_PROFILE.md)),
 simulated gate camera with arm/disarm and intruder alert. Add it to your

@@ -16,8 +16,86 @@
 <meta property="og:image" content="assets/ulo-ai-launch-poster.svg">
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
-<body>
-<div class="phone">
+<body class="auth-locked">
+  <!-- WELCOME / AUTH — first screen on every signed-out launch -->
+  <section class="onboarding" id="onboarding" aria-label="Welcome to Ụlọ AI">
+    <div class="welcome-panel">
+      <div class="welcome-brand">
+        <img src="assets/ulo-ai-logo.svg" alt="Ụlọ AI">
+        <div><strong>ỤLỌ AI</strong><small>by Cyber_Techx Engineering</small></div>
+      </div>
+      <p class="eyebrow">Nigerian smart home, reimagined</p>
+      <h1>Your home.<br>Your language.</h1>
+      <p class="welcome-copy">Ụlọ AI understands Igbo, Yorùbá, Hausa, Pidgin and English —
+      and replies in whichever language you speak. Control your lights, TV, security,
+      routines and power, hands-free, even when NEPA goes.</p>
+      <ul class="welcome-features">
+        <li><span class="wf-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+          <div><strong>Speaks your language</strong><small>Voice, gestures, claps, taps and wake word — it mirrors you.</small></div></li>
+        <li><span class="wf-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><strong>Security that watches</strong><small>Gate camera, intruder alerts and routines that protect the compound.</small></div></li>
+        <li><span class="wf-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></span>
+          <div><strong>Built for NEPA reality</strong><small>Inverter, generator and prepaid routines keep your home running.</small></div></li>
+      </ul>
+      <div class="lang-pills" aria-label="Supported languages">
+        <span>Igbo</span><span>Yorùbá</span><span>Hausa</span><span>Pidgin</span><span>English</span>
+      </div>
+    </div>
+    <div class="auth-shell">
+      <div class="auth-head">
+        <h2 id="onboardingTitle">Create your account</h2>
+        <p id="onboardingSub">Full access: phone pairing, personal assistant, routines,
+        security control, profile, settings and self-learning.</p>
+      </div>
+      <div class="segmented auth-tabs onboarding-tabs" role="tablist" aria-label="Get started">
+        <button type="button" data-ob-tab="signup" class="active">Register</button>
+        <button type="button" data-ob-tab="login">Sign in</button>
+        <button type="button" data-ob-tab="guest">Guest</button>
+      </div>
+      <p class="account-status" id="onboardingStatus" aria-live="polite"></p>
+      <form class="auth-card onboarding-card" id="obSignupForm">
+        <label>Full name<input id="obSignupName" autocomplete="name" required placeholder="Your full name"></label>
+        <label>Email address<input type="email" id="obSignupEmail" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input type="password" id="obSignupPassword" autocomplete="new-password" required placeholder="8+ characters, letters + a number"></label>
+        <div class="form-grid">
+          <label>Default language
+            <select id="obSignupLanguage">
+              <option value="igbo">Igbo</option><option value="yoruba">Yorùbá</option>
+              <option value="hausa">Hausa</option><option value="pidgin">Pidgin</option>
+              <option value="english" selected>English</option>
+            </select></label>
+          <label>City<input id="obSignupCity" autocomplete="address-level2" placeholder="e.g. Awka, Anambra"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="obSignupLearning">
+          Let Ụlọ learn me (opt-in self-learning tied to my profile)</label>
+        <button type="submit" class="primary-btn">Create account</button>
+        <p class="auth-switch">Already have an account?
+          <button type="button" class="text-btn" data-ob-switch="login">Sign in</button></p>
+      </form>
+      <form class="auth-card onboarding-card" id="obLoginForm" hidden>
+        <label>Email address<input type="email" id="obLoginEmail" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input type="password" id="obLoginPassword" autocomplete="current-password" required placeholder="Your password"></label>
+        <button type="submit" class="primary-btn">Sign in</button>
+        <p class="auth-switch">New to Ụlọ AI?
+          <button type="button" class="text-btn" data-ob-switch="signup">Create an account</button></p>
+      </form>
+      <div class="auth-card onboarding-card" id="obGuestPanel" hidden>
+        <h3>Continue as guest</h3>
+        <p class="hint">Guest access has <strong>no time limit</strong> — it is limited by
+        features, not by the clock. You can control devices, run scenes and routines,
+        use the TV, gestures and Ask Ụlọ.</p>
+        <p class="hint">Registered members additionally unlock phone pairing, the
+        personal assistant, routine creation, alarm control, profile, settings
+        and self-learning.</p>
+        <button type="button" class="primary-btn" id="obGuestBtn">Continue as guest</button>
+      </div>
+      <p class="auth-note">Prototype note: accounts are stored on this device only for now,
+      with salted, hashed passwords — never plain text. Please do not reuse an
+      important password here. Devices and camera are simulated until the Ụlọ Bridge.</p>
+    </div>
+  </section>
+
+<div class="phone" id="appShell">
   <header class="appbar">
     <div class="brand">
       <img src="assets/ulo-ai-logo.svg" alt="Ụlọ AI logo — © Cybertechx Engineering Enterprises / Judah Ike">
@@ -34,20 +112,20 @@
     </label>
   </header>
 
-  <p class="demo">▶ LIVE DEMO · accounts, devices, routines, TV, camera &amp; personal assistant simulated on this device · real control comes with the Ụlọ Bridge + phone app</p>
-  <button class="account-chip" id="accountChip" type="button">👤 Sign in / Create account</button>
-  <button id="installBtn" class="install" hidden>⬇ Install Ụlọ AI on this phone</button>
+  <p class="demo">Live prototype · accounts, devices, routines, TV, camera &amp; personal assistant simulated on this device · real control comes with the Ụlọ Bridge + phone app</p>
+  <button class="account-chip" id="accountChip" type="button">Sign in / Create account</button>
+  <button id="installBtn" class="install" hidden>Install Ụlọ AI on this phone</button>
 
   <main>
     <!-- HOME -->
     <section class="view active" id="view-home" aria-label="Home">
       <div class="hello">
-        <div><h1 id="greeting">Welcome home</h1><p id="powerLine">⚡ NEPA dey · Inverter 86%</p></div>
+        <div><h1 id="greeting">Welcome home</h1><p id="powerLine">NEPA power on · Inverter 86%</p></div>
         <button class="powerchip" id="powerToggle" type="button">NEPA don go</button>
       </div>
 
       <button class="security-card" id="securityCard" type="button">
-        <span class="sec-icon" id="secIcon">🛡️</span>
+        <span class="sec-icon" id="secIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
         <span><strong id="secTitle">Alarm disarmed</strong><small id="secSub">Tap to open Camera &amp; security</small></span>
         <span class="chev">›</span>
       </button>
@@ -71,7 +149,7 @@
       <div class="feed" id="feed">
         <div class="feed-scene" aria-hidden="true">
           <div class="moon"></div><div class="house"></div><div class="gate"></div>
-          <div class="person" id="person">🚶🏿</div>
+          <div class="person" id="person" aria-hidden="true"><span class="person-head"></span><span class="person-body"></span></div>
         </div>
         <div class="feed-top"><span class="rec">● REC</span><span>Gate Camera · simulated</span><span id="feedClock"></span></div>
         <div class="motion-box" id="motionBox" hidden>PERSON</div>
@@ -79,7 +157,7 @@
       </div>
 
       <div class="alert" id="alertBox" hidden role="alert">
-        <strong id="alertTitle">🚨 Intruder alert</strong>
+        <strong id="alertTitle">Intruder alert</strong>
         <p id="alertText">Person detected at the gate while alarm is armed.</p>
         <div class="row">
           <button type="button" id="ackBtn">I don see am</button>
@@ -111,17 +189,17 @@
     <!-- ASK -->
     <section class="view" id="view-ask" aria-label="Ask Ụlọ">
       <h1 id="askTitle">Ask Ụlọ</h1>
-      <div class="orb" id="orb" aria-hidden="true">🎙️</div>
+      <div class="orb" id="orb" aria-hidden="true"><span class="orb-core"></span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="chips" id="exampleChips"></div>
       <form id="cmdForm">
         <input id="cmdInput" autocomplete="off" placeholder="Try: gbanye ọkụ">
-        <button type="button" id="micBtn" aria-label="Voice input">🎤</button>
+        <button type="button" id="micBtn" aria-label="Voice input">Mic</button>
         <button type="submit" id="sendBtn">Send</button>
       </form>
       
       <p class="hint" id="tryCount"></p>
-      <p class="hint">💬 <strong>Tried Ụlọ? Tell us wetin work / wetin no work.</strong>
+      <p class="hint"><strong>Tried Ụlọ? Tell us wetin work / wetin no work.</strong>
       <a href="https://github.com/jike2025-ai/ulo-ai-home-assistant/issues/new?template=feedback.yml" target="_blank" rel="noopener">Give feedback on GitHub</a>
       · <a href="https://github.com/jike2025-ai/ulo-ai-home-assistant/issues/new?template=language-phrase.yml" target="_blank" rel="noopener">Correct a Pidgin/Igbo/Yoruba/Hausa phrase</a>
       · <a href="mailto:cybertechxengineering@gmail.com?subject=%E1%BB%A4l%E1%BB%8D%20AI%20feedback">Email feedback</a><br>
@@ -129,17 +207,17 @@
       <p class="hint" id="askHint">Talk to Ụlọ in your language. In the real home, this brain lives in the Ụlọ Bridge.</p>
 
 
-      <h2 id="routineTitle">⚡ Routines</h2>
+      <h2 id="routineTitle">Routines</h2>
       <p class="hint" id="routineHint">Alexa-style routines, Nigerian-first: NEPA, inverter, generator, prayer/study, departure and security. Tap one to test-run it (simulated), or say “movie night”, “prayer time”, “morning briefing”.</p>
       <div class="chips" id="routineChips" aria-label="Routines"></div>
       <p class="hint" id="routineStatus" aria-live="polite"></p>
       <div class="row">
         <input id="routineName" placeholder="New routine name e.g. Evening News" aria-label="New routine name">
-        <button type="button" id="addRoutineBtn">➕ Add routine</button>
+        <button type="button" id="addRoutineBtn">Add routine</button>
       </div>
       <ul class="events" id="routineHistory" aria-label="Routine history"></ul>
 
-      <h2 id="tvTitle">📺 Smart TV</h2>
+      <h2 id="tvTitle">Smart TV</h2>
       <p class="hint" id="tvHint">Simulated now. Real control via Ụlọ Bridge: IR learn/blast, HDMI-CEC, Android/Google TV, Samsung, LG and Matter where supported. Say “open Netflix”, “volume up”, “channel 5”, “HDMI 2”.</p>
       <label class="hint">TV type
         <select id="tvProfile" aria-label="TV type">
@@ -152,52 +230,52 @@
           <option value="generic">Generic smart TV</option>
         </select>
       </label>
-      <div class="tv-screen" id="tvScreen" aria-live="polite">📺 TV off · simulated</div>
+      <div class="tv-screen" id="tvScreen" aria-live="polite">TV off · simulated</div>
       <div class="chips" id="tvRemote" aria-label="TV remote"></div>
       <div class="chips" id="tvApps" aria-label="TV apps and favourites"></div>
 
-      <h2 id="assistantTitle">📱 Personal Assistant</h2>
+      <h2 id="assistantTitle">Personal Assistant</h2>
       <p class="hint" id="assistantHint">Pair your phone (simulated Bluetooth/Wi-Fi) and allow only what you want:
       contacts, calendar, tasks, incoming calls, message replies, reservations and home monitoring.
       Nothing is read until you pair and switch each permission on. Try: “Nkechi is calling”,
       “message her I am busy”, “my briefing”, “check the cooking”, “shower check”.</p>
-      <div class="assistant-card" id="assistantStatus" aria-live="polite">📱 Phone not paired (simulated)</div>
+      <div class="assistant-card" id="assistantStatus" aria-live="polite">Phone not paired (simulated)</div>
       <div class="row">
         <select id="pairTransport" aria-label="Phone pairing method">
           <option value="bluetooth">Bluetooth pairing</option>
           <option value="wifi">Wi-Fi · same home network</option>
           <option value="app">Ụlọ phone app</option>
         </select>
-        <button type="button" id="pairPhoneBtn">📱 Pair phone</button>
+        <button type="button" id="pairPhoneBtn">Pair phone</button>
         <button type="button" id="unpairPhoneBtn">Unpair</button>
       </div>
       <div class="permission-grid" id="permissionGrid" aria-label="Personal assistant permissions"></div>
       <div class="chips" id="assistantActions" aria-label="Personal assistant actions">
-        <button type="button" data-assistant="nkechi_call">📞 Simulate Nkechi calling</button>
-        <button type="button" data-assistant="answer">✅ Pick the call</button>
-        <button type="button" data-assistant="message_busy">💬 Reply: I am busy</button>
-        <button type="button" data-assistant="callback_10">⏰ Call back in 10 min</button>
-        <button type="button" data-assistant="briefing">🌅 Calendar + tasks briefing</button>
-        <button type="button" data-assistant="reservation">🍽️ Make reservation</button>
-        <button type="button" data-assistant="cooking_hot">🍳 Cooking temperature alert</button>
-        <button type="button" data-assistant="shower_left_on">🚿 Shower left on</button>
-        <button type="button" data-assistant="turn_off_shower">🚿 Turn shower off</button>
-        <button type="button" data-assistant="turn_off_stove">🍳 Turn stove off</button>
+        <button type="button" data-assistant="nkechi_call">Simulate Nkechi calling</button>
+        <button type="button" data-assistant="answer">Pick the call</button>
+        <button type="button" data-assistant="message_busy">Reply: I am busy</button>
+        <button type="button" data-assistant="callback_10">Call back in 10 min</button>
+        <button type="button" data-assistant="briefing">Calendar + tasks briefing</button>
+        <button type="button" data-assistant="reservation">Make reservation</button>
+        <button type="button" data-assistant="cooking_hot">Cooking temperature alert</button>
+        <button type="button" data-assistant="shower_left_on">Shower left on</button>
+        <button type="button" data-assistant="turn_off_shower">Turn shower off</button>
+        <button type="button" data-assistant="turn_off_stove">Turn stove off</button>
       </div>
       <div id="assistantLists" aria-live="polite"></div>
       <ul class="events" id="assistantActivity" aria-label="Personal assistant activity"></ul>
 
-      <h2 id="gestureTitle">🖐️ Gestures, sound &amp; taps</h2>
+      <h2 id="gestureTitle">Gestures, sound &amp; taps</h2>
       <p class="hint" id="gestureHint">Control Ụlọ without talking. Camera/mic are OFF until you tap to start them,
       analysis is local only — nothing is recorded or uploaded. Gestures can never open the gate or disarm the alarm.</p>
       <div class="row big">
-        <button type="button" id="gestureCamBtn">📷 Start camera gestures</button>
-        <button type="button" id="gestureMicBtn">🎤 Start clap/snap</button>
-        <button type="button" id="wakeBtn">🎙️ Listen for “Ụlọ”</button>
+        <button type="button" id="gestureCamBtn">Start camera gestures</button>
+        <button type="button" id="gestureMicBtn">Start clap/snap</button>
+        <button type="button" id="wakeBtn">Listen for “Ụlọ”</button>
       </div>
       <video id="gestureVideo" playsinline muted hidden aria-label="Camera gesture preview (local only)"></video>
       <p class="hint" id="gestureStatus" aria-live="polite">Gestures ready — try a simulated one, tap the pad, or start camera/mic.</p>
-      <button type="button" id="tapPad">👆 Tap pad — tap, double-tap, triple-tap or long-press me</button>
+      <button type="button" id="tapPad">Tap pad — tap, double-tap, triple-tap or long-press me</button>
       <div class="chips" id="gestureSimChips" aria-label="Simulated gestures and sounds"></div>
     </section>
     <!-- PROFILE / ACCOUNT / SETTINGS -->
@@ -205,7 +283,7 @@
       <h1>Profile</h1>
       <p class="hint" id="accountHint">Members get full access: phone pairing, personal assistant,
       routine creation, alarm control, profile, settings and self-learning.
-      Guests get temporary basic access for 2 hours. Accounts are saved on this
+      Guest access has no time limit; it is limited to basic features. Accounts are saved on this
       device only for now (simulated) — passwords are salted + hashed, never stored
       as plain text. Please do not reuse an important password here.</p>
       <p class="account-status" id="accountStatus" aria-live="polite"></p>
@@ -243,10 +321,10 @@
 
         <div class="auth-card" id="guestPanel" hidden>
           <h2>Continue as guest</h2>
-          <p class="hint">Temporary basic access for 2 hours: devices, scenes, TV,
+          <p class="hint">Limited-feature access with no time limit: devices, scenes, TV,
           gestures and Ask Ụlọ. No phone pairing, routine creation, alarm control,
           profile, settings or learning — and nothing personal is kept afterwards.</p>
-          <button type="button" class="primary-btn" id="guestBtn">👤 Start guest session</button>
+          <button type="button" class="primary-btn" id="guestBtn">Continue as guest</button>
         </div>
       </div>
 
@@ -258,7 +336,7 @@
             <span class="role-badge" id="profileRole">Member · full access</span></div>
         </div>
 
-        <h2>👤 User profile</h2>
+        <h2>User profile</h2>
         <form class="auth-card" id="profileForm">
           <label>Display name<input id="pfDisplayName" autocomplete="name"></label>
           <label>Preferred name (Ụlọ greets you with this)<input id="pfPreferredName"></label>
@@ -277,7 +355,7 @@
           <button type="submit" class="primary-btn">Save profile</button>
         </form>
 
-        <h2>⚙️ Settings</h2>
+        <h2>Settings</h2>
         <div class="auth-card" id="settingsCard">
           <label class="check"><input type="checkbox" id="setVoiceReplies"> Voice replies</label>
           <label class="check"><input type="checkbox" id="setWakeWord"> Wake-word listening (“Ụlọ …”)</label>
@@ -292,20 +370,20 @@
           <button type="button" class="primary-btn" id="saveSettingsBtn">Save settings</button>
         </div>
 
-        <h2>🧠 Self-learning profile</h2>
+        <h2>Self-learning profile</h2>
         <div class="auth-card">
           <p class="hint" id="learningSummary" aria-live="polite"></p>
           <ul class="events" id="learningSuggestions"></ul>
           <label>Teach Ụlọ a phrase<input id="teachPhrase" placeholder="e.g. emechie ụlọ"></label>
           <label>What should Ụlọ do?<input id="teachAction" placeholder="e.g. lock up and arm Home"></label>
           <div class="row">
-            <button type="button" id="teachBtn">🧠 Teach Ụlọ</button>
-            <button type="button" id="forgetBtn">🧹 Forget everything learned</button>
+            <button type="button" id="teachBtn">Teach Ụlọ</button>
+            <button type="button" id="forgetBtn">Forget everything learned</button>
           </div>
           <ul class="events" id="taughtList"></ul>
         </div>
 
-        <h2>🔐 Account</h2>
+        <h2>Account</h2>
         <div class="auth-card">
           <label>Current password<input type="password" id="curPassword" autocomplete="current-password"></label>
           <label>New password<input type="password" id="newPassword" autocomplete="new-password" placeholder="8+ characters, letters + a number"></label>
@@ -319,9 +397,9 @@
 
       <div id="guestPanelActive" hidden>
         <div class="profile-head">
-          <div class="avatar guest-avatar">👤</div>
+          <div class="avatar guest-avatar">G</div>
           <div><strong>Guest</strong><small id="guestExpiry"></small>
-            <span class="role-badge guest-badge">Guest · temporary basic access</span></div>
+            <span class="role-badge guest-badge">Guest · limited features</span></div>
         </div>
         <p class="hint">You can control devices, run scenes and routines, use the TV,
         gestures and Ask Ụlọ. Create a free account above for phone pairing,
@@ -334,11 +412,11 @@
   </main>
 
   <nav class="bottomnav" aria-label="Main">
-    <button type="button" data-view="home" class="active"><span>🏠</span><small>Home</small></button>
-    <button type="button" data-view="rooms"><span>🚪</span><small>Rooms</small></button>
-    <button type="button" data-view="camera"><span>📷</span><small>Camera</small><em id="camBadge" hidden>!</em></button>
-    <button type="button" data-view="ask"><span>🎙️</span><small>Ask Ụlọ</small></button>
-    <button type="button" data-view="profile"><span>👤</span><small>Profile</small></button>
+    <button type="button" data-view="home" class="active"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></span><small>Home</small></button>
+    <button type="button" data-view="rooms"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><small>Rooms</small></button>
+    <button type="button" data-view="camera"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><small>Camera</small><em id="camBadge" hidden>!</em></button>
+    <button type="button" data-view="ask"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><small>Ask Ụlọ</small></button>
+    <button type="button" data-view="profile"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><small>Profile</small></button>
   </nav>
 </div>
 <script src="assets/js/parser.js"></script>
