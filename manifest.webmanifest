@@ -1,1 +1,47 @@
-{"background_color":"#050a1c","description":"Your Home. Your Language. Igbo, Yoruba, Hausa, Pidgin and English smart-home app.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"assets/ulo-ai-icon.svg","type":"image/svg+xml"},{"purpose":"any","sizes":"any","src":"assets/ulo-ai-logo.svg","type":"image/svg+xml"}],"lang":"en-NG","name":"Ụlọ AI — Nigerian AI Home Assistant","orientation":"portrait","scope":"./","short_name":"Ụlọ AI","start_url":"./app.html","theme_color":"#050a1c"}
+{
+  "background_color": "#050a1c",
+  "description": "Your Home. Your Language. Igbo, Yoruba, Hausa, Pidgin and English smart-home app.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "en-NG",
+  "name": "Ụlọ AI — Nigerian AI Home Assistant",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Ụlọ AI",
+  "start_url": "./app.html",
+  "theme_color": "#050a1c",
+  "id": "./app.html",
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Ask Ụlọ",
+      "url": "./app.html#ask"
+    },
+    {
+      "name": "Camera",
+      "url": "./app.html#camera"
+    }
+  ]
+}

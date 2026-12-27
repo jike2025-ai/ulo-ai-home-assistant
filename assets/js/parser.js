@@ -128,6 +128,8 @@
   function parseCommand(raw, opts) {
     opts = opts || {};
     var text = normalize(raw), device = find(DEVICES, text), room = find(ROOMS, text);
+    if (device === 'light' && room === 'bedroom') device = 'bedlight';
+    if (/\bunlock\b|\block\b/.test(text) && /\bdoor\b/.test(text)) device = 'lock';
     var detection = detectLanguage(raw, opts.preferredLanguage);
     var base = { raw:raw, normalized:text, device:device, room:room,
                  language:detection.language, detectedLanguage:detection.detectedLanguage,
@@ -156,6 +158,10 @@
         return out(learned[i].intent, learned[i].language||detection.language,
           {device:learned[i].device||device, scene:learned[i].scene||null, learned:true, confidence:0.98});
     }
+    // "Don't open the gate" must never open it.
+    if (/\b(dont|do not|never|make you no|abeg no|no)\s+(open|unlock|close|lock|turn|switch|put|on|off|arm|disarm)\b/.test(text))
+      return out('negated', detection.language);
+    if (/\b(turn|switch|put) on (the )?(generator|gen)\b/.test(text)) return out('scene','english',{scene:'generator'});
     if (has(text,['ura oma','o daaro','ka sun re','e ku oru','sai da safe','na kwanta','good night','sleep mode','i wan sleep']))
       return out('scene', has(text,['ura oma'])?'igbo':has(text,['o daaro','ka sun re','e ku oru'])?'yoruba':
         has(text,['sai da safe','na kwanta'])?'hausa':has(text,['i wan sleep'])?'pidgin':'english',{scene:'good-night'});
@@ -223,6 +229,11 @@
     // On. Igbo gbanye • Yoruba tan ina • Hausa kunna • Pidgin put on
     if (has(text,['gbanye','tan ina','tan imole','tan fitila','kunna','switch on','turn on','put on','on am','light am','abeg on','make you on']))
       return out('turn_on', has(text,['gbanye'])?'igbo':has(text,['tan ina','tan imole','tan fitila'])?'yoruba':has(text,['kunna'])?'hausa':has(text,['switch on','turn on'])?'english':'pidgin');
+    // Word order people really use: "off the light", "turn the fan on".
+    if (device && !/\b(is|status|dey)\b/.test(text)) {
+      var onOff = text.match(/^(?:abeg |please )?(on|off)\b/) || text.match(/\b(?:turn|switch|put)\b.*\b(on|off)\b/);
+      if (onOff) return out(onOff[1] === 'on' ? 'turn_on' : 'turn_off', detection.language);
+    }
     if (device) return out('device_query', detection.language);
     return out('unknown', detection.language);
   }

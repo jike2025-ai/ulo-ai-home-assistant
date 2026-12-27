@@ -192,3 +192,31 @@ h1{font-size:31px;letter-spacing:-.035em}h2{font-size:15px;text-transform:upperc
 .onboarding{align-items:start;padding-top:56px}
 .welcome-panel{padding-top:18px}
 @media(max-width:860px){.onboarding{padding-top:30px}.welcome-panel{padding-top:0}}
+
+/* ===== 2.5 polish: compact header, sub-tabs, plans, dialogs ===== */
+.badge{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid rgba(25,215,255,.45);color:#a9dfff;vertical-align:middle}
+.account-chip{font-size:13px;padding:9px 12px;font-weight:600;color:var(--muted)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;position:relative;transition:transform .12s}
+.tile:active,.scenes button:active,.primary-btn:active{transform:scale(.97)}
+.tile .state{position:absolute;top:18px;right:16px;float:none;font-size:12px}
+.tile .icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 12px;padding:4px;border:1px solid var(--line);border-radius:14px}
+.subtabs button{flex:1 0 auto;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer}
+.subtabs button.active{background:linear-gradient(90deg,var(--cyan),var(--violet));color:#fff}
+.panel{display:none}.panel.active{display:block}
+.panel>h2:first-child{margin-top:8px}
+#panel-chat .orb{width:64px;height:64px;margin:10px auto}#panel-chat .orb-core{width:22px;height:22px}
+.chat{max-height:42dvh;overflow-y:auto}
+.more summary{color:var(--cyan);cursor:pointer;margin:14px 0}
+.plan{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.plan.featured{border-color:rgba(25,215,255,.55)}
+.plan-head{display:flex;justify-content:space-between;gap:10px;font-size:18px}.plan-head span{color:var(--amber);font-weight:800;font-size:15px}
+.plan ul{padding-left:18px;color:var(--muted);line-height:1.8}
+.ghost-btn{display:block;text-align:center;padding:13px;border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;font-weight:700}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:12px 16px;border-radius:14px;background:#1e1b4b;border:1px solid var(--line);z-index:30;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(2,4,12,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet>div{width:100%;max-width:520px;background:#0b1226;border:1px solid var(--line);border-radius:22px;padding:20px}
+.ios-hint{border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;color:var(--muted)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.subtabs button{flex:1 1 auto;padding:0 6px;font-size:13px}

@@ -393,10 +393,16 @@
     }
     if (/\b(decline|reject)\b.*\bcall\b/.test(text)) return { intent:'call_action', action:'decline' };
     if (/\bend call\b/.test(text)) return { intent:'call_action', action:'end' };
-    if (/\b(briefing|my calendar|my tasks|wetin dey today|what.*today)\b/.test(text)) return { intent:'briefing' };
+    if (/\b(briefing|my calendar|my tasks|wetin dey today|what(s| is)? (on|happening|planned)( for)? today)\b/.test(text)) return { intent:'briefing' };
     var task = text.match(/\b(?:remind me to|add task)\s+(.+)/);
     if (task) return { intent:'add_task', title:task[1] };
     if (/\b(reserve|reservation|book a table)\b/.test(text)) return { intent:'reservation_demo' };
+    if (/^(yes|yeah|oya)\b.*\b(turn|switch|put)? ?(it |am )?off\b/.test(text) && !/shower|stove|cooker/.test(text)) {
+      return { intent:'home_action', action:'confirm_pending', confirmed:true };
+    }
+    if (/\b(stove|cooker|gas)\b/.test(text) && /\b(off|stop)\b/.test(text)) {
+      return { intent:'home_action', action:'turn_off_stove', confirmed:/^yes\b/.test(text) };
+    }
     if (/\b(cooking|kitchen temperature|food.*hot|stove)\b.*\b(check|hot|temperature|alert)?\b/.test(text) &&
         /\b(cooking|kitchen|food|stove)\b/.test(text)) return { intent:'cooking_check' };
     if (/\bshower\b/.test(text) && /\b(off|turn off|stop)\b/.test(text)) {
