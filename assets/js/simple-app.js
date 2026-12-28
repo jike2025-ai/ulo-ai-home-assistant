@@ -138,6 +138,7 @@
   function saveAccounts() {
     try { localStorage.setItem('ulo-accounts-v1', JSON.stringify(accountStore)); } catch (e) {}
   }
+  var FORGET_KEY = 'ulo-forget-on-close', booted = false;
   function accountStatus() { return AC ? AC.sessionStatus(accountStore) : { signedIn:false }; }
   function requireMember(capability) {
     if (!AC) return true;
@@ -176,17 +177,34 @@
 
   function showOnboarding(tab) {
     document.body.classList.add('auth-locked');
-    var titles = { signup:['Create your account','Full access: phone pairing, personal assistant, routines, security control, profile, settings and self-learning.'],
-      login:['Welcome back','Sign in to your Ụlọ home, profile, settings and self-learning.'],
-      guest:['Continue as guest','No time limit. Guest access is limited to basic features; members unlock the full Ụlọ experience.'] };
+    var titles = { signup:['Sign Up','Create an account to get started'],
+      login:['Welcome','Log in to continue to your account'],
+      guest:['Guest','Look around first. No account needed.'] };
     tab = titles[tab] ? tab : 'signup';
     $$('[data-ob-tab]').forEach(function (b) { b.classList.toggle('active', b.dataset.obTab === tab); });
+    $('#onboardingStatus').textContent = '';
     $('#obSignupForm').hidden = tab !== 'signup';
     $('#obLoginForm').hidden = tab !== 'login';
     $('#obGuestPanel').hidden = tab !== 'guest';
     $('#onboardingTitle').textContent = titles[tab][0];
     $('#onboardingSub').textContent = titles[tab][1];
+    // A launch starts in the dark; coming back from inside the app is already lit.
+    if (booted && window.UloLamp) window.UloLamp.light();
     window.scrollTo(0, 0);
+  }
+  /* "Remember me" unticked: the sign-in lasts until this tab or app is closed. */
+  function rememberSignIn(remember) {
+    try {
+      if (remember) localStorage.removeItem(FORGET_KEY);
+      else { localStorage.setItem(FORGET_KEY, '1'); sessionStorage.setItem(FORGET_KEY, '1'); }
+    } catch (e) { /* storage blocked: nothing is kept anyway */ }
+  }
+  function forgetClosedSession() {
+    try {
+      if (!localStorage.getItem(FORGET_KEY) || sessionStorage.getItem(FORGET_KEY)) return;
+      localStorage.removeItem(FORGET_KEY);
+    } catch (e) { return; }
+    if (accountStatus().signedIn) { accountStore = AC.logout(accountStore).store; saveAccounts(); clearPrivateData(); renderAccount(); }
   }
   function enterApp() { document.body.classList.remove('auth-locked'); show('home'); }
   function renderAccount() {
@@ -259,13 +277,21 @@
         email:$('#obSignupEmail').value, password:$('#obSignupPassword').value,
         language:$('#obSignupLanguage').value, city:$('#obSignupCity').value,
         learningEnabled:$('#obSignupLearning').checked })
-        .then(function (res) { $('#obSignupPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
+        .then(function (res) { $('#obSignupPassword').value = ''; if (res.ok) rememberSignIn(true); applyAccountResult(res, true); }).catch(accountError);
     });
     $('#obLoginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       AC.login(accountStore, { email:$('#obLoginEmail').value,
         password:$('#obLoginPassword').value })
-        .then(function (res) { $('#obLoginPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
+        .then(function (res) { $('#obLoginPassword').value = ''; if (res.ok) rememberSignIn($('#obRemember').checked); applyAccountResult(res, true); }).catch(accountError);
+    });
+    $('#obForgot').addEventListener('click', function () {
+      $('#onboardingStatus').textContent = 'Passwords are kept only on this device, so there is no email reset yet. You can create a new account with another email, or continue as guest.';
+    });
+    $$('[data-ob-social]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $('#onboardingStatus').textContent = b.dataset.obSocial + ' sign-in is not available yet. Please use your email for now.';
+      });
     });
     $('#obGuestBtn').addEventListener('click', function () {
       applyAccountResult(AC.startGuest(accountStore), true);
@@ -285,13 +311,13 @@
         email:$('#signupEmail').value, password:$('#signupPassword').value,
         language:$('#signupLanguage').value, city:$('#signupCity').value,
         learningEnabled:$('#signupLearning').checked })
-        .then(function (res) { $('#signupPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
+        .then(function (res) { $('#signupPassword').value = ''; if (res.ok) rememberSignIn(true); applyAccountResult(res, true); }).catch(accountError);
     });
     $('#loginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       AC.login(accountStore, { email:$('#loginEmail').value,
         password:$('#loginPassword').value })
-        .then(function (res) { $('#loginPassword').value = ''; applyAccountResult(res, true); }).catch(accountError);
+        .then(function (res) { $('#loginPassword').value = ''; if (res.ok) rememberSignIn(true); applyAccountResult(res, true); }).catch(accountError);
     });
     $('#guestBtn').addEventListener('click', function () {
       applyAccountResult(AC.startGuest(accountStore), true);
@@ -1133,6 +1159,8 @@
   initAccounts(); renderLang(); renderDevices(); renderScenes(); renderArm(); renderRoutines(); renderTv(); renderAssistant(); renderAccount(); setPower(state.power);
   var start = location.hash.slice(1); if (start === 'ask' || start === 'camera') show(start);
   logEvent(t('Gate camera connected (simulated)','Gate kamera don connect (na demo)'));
+  if (AC) forgetClosedSession();
   if (accountStatus().signedIn) { document.body.classList.remove('auth-locked'); say(L().hello); }
-  else showOnboarding('signup');
+  else showOnboarding(accountStore.users.length ? 'login' : 'signup');
+  booted = true;
 })();

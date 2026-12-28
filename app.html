@@ -19,79 +19,112 @@
 <body class="auth-locked">
   <!-- WELCOME / AUTH — first screen on every signed-out launch -->
   <section class="onboarding" id="onboarding" aria-label="Welcome to Ụlọ AI">
-    <div class="welcome-panel">
-      <div class="welcome-brand">
-        <img src="assets/ulo-ai-logo.svg" alt="Ụlọ AI">
-        <div><strong>ỤLỌ AI</strong><small>by Cyber_Techx Engineering</small></div>
+    <div class="dust" id="dust" aria-hidden="true"></div>
+    <header class="ob-title">
+      <p class="ob-wordmark">Ụlọ AI</p>
+      <p class="ob-tagline"><span>Your home. Your language.</span></p>
+      <p class="ob-greet" aria-hidden="true"><span>Nnọọ</span><span>Ẹ káàbọ̀</span><span>Sannu da zuwa</span><span>How far</span><span>Welcome</span></p>
+    </header>
+
+    <div class="lamp-stage">
+      <div class="lamp">
+        <svg class="lamp-svg" viewBox="0 0 300 430" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="lampBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s-beam" stop-opacity=".85"/><stop offset="1" class="s-beam" stop-opacity=".08"/></linearGradient>
+            <radialGradient id="lampBulb"><stop offset="0" stop-color="#fffdf2"/><stop offset=".35" class="s-hot"/><stop offset="1" class="s-beam" stop-opacity="0"/></radialGradient>
+            <radialGradient id="lampPool"><stop offset="0" class="s-hot" stop-opacity=".75"/><stop offset="1" class="s-beam" stop-opacity="0"/></radialGradient>
+            <linearGradient id="lampShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b3838"/><stop offset=".55" stop-color="#172020"/><stop offset="1" stop-color="#0d1313"/></linearGradient>
+          </defs>
+          <g class="lamp-light">
+            <path class="beam beam-wide" d="M80 130 232 116 298 406 4 406Z" fill="url(#lampBeam)"/>
+            <path class="beam beam-core" d="M98 130 214 120 252 406 42 406Z" fill="url(#lampBeam)"/>
+            <ellipse class="pool" cx="140" cy="404" rx="138" ry="24" fill="url(#lampPool)"/>
+          </g>
+          <ellipse cx="128" cy="406" rx="66" ry="13" fill="#0c1111"/>
+          <ellipse cx="128" cy="400" rx="66" ry="13" fill="#1d2727"/>
+          <path class="accent-line" d="M108 405q20 5 40 0"/>
+          <path class="arm" d="M128 398 84 276 146 118"/>
+          <circle class="joint" cx="128" cy="396" r="8"/><circle class="joint" cx="84" cy="276" r="10"/>
+          <g class="cord"><g class="cord-swing">
+            <path class="cord-line" d="M204 80V236"/>
+            <circle class="cord-ring" cx="204" cy="245" r="9"/><circle class="cord-dot" cx="204" cy="245" r="2.500"/>
+          </g></g>
+          <g transform="rotate(-6 156 122)">
+            <path d="M78 122C78 52 112 20 156 20s78 32 78 102Z" fill="url(#lampShade)"/>
+            <ellipse class="rim" cx="156" cy="122" rx="80" ry="15"/>
+            <ellipse class="bulb" cx="156" cy="123" rx="46" ry="10" fill="url(#lampBulb)"/>
+          </g>
+          <circle class="joint" cx="146" cy="138" r="6"/>
+        </svg>
+        <button type="button" class="lamp-cord" id="lampCord" aria-pressed="false" aria-label="Pull the cord to switch on the lamp"></button>
       </div>
-      <p class="eyebrow">Nigerian smart home, reimagined</p>
-      <h1>Your home.<br>Your language.</h1>
-      <p class="welcome-copy">Ụlọ AI understands Igbo, Yorùbá, Hausa, Pidgin and English —
-      and replies in whichever language you speak. Control your lights, TV, security,
-      routines and power, hands-free, even when NEPA goes.</p>
+      <p class="lamp-hint" id="lampHint">Pull the cord</p>
+    </div>
+
+    <div class="auth-shell">
+      <div class="auth-head">
+        <p class="ob-kicker">Your space <i aria-hidden="true"></i></p>
+        <h2 id="onboardingTitle">Welcome</h2>
+        <p id="onboardingSub">Log in to continue to your account</p>
+      </div>
+      <div class="onboarding-tabs" role="group" aria-label="Get started">
+        <button type="button" data-ob-tab="login" class="active">Login</button>
+        <button type="button" data-ob-tab="signup">Sign Up</button>
+        <button type="button" data-ob-tab="guest">Guest</button>
+      </div>
+      <p class="account-status" id="onboardingStatus" aria-live="polite"></p>
+      <form class="onboarding-card" id="obLoginForm">
+        <div class="ob-row"><label for="obLoginEmail">Email</label></div>
+        <span class="ob-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><input id="obLoginEmail" type="email" autocomplete="email" required placeholder="you@example.com"></span>
+        <div class="ob-row"><label for="obLoginPassword">Password</label><button type="button" class="ob-link" id="obForgot">Forgot?</button></div>
+        <span class="ob-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="obLoginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></span>
+        <label class="ob-check"><input type="checkbox" id="obRemember" checked> Remember me</label>
+        <button type="submit" class="ob-submit">Log In</button>
+      </form>
+      <form class="onboarding-card" id="obSignupForm" hidden>
+        <div class="ob-row"><label for="obSignupName">Full name</label></div>
+        <span class="ob-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.500 2 8 6"/></svg><input id="obSignupName" autocomplete="name" required placeholder="Your full name"></span>
+        <div class="ob-row"><label for="obSignupEmail">Email</label></div>
+        <span class="ob-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><input id="obSignupEmail" type="email" autocomplete="email" required placeholder="you@example.com"></span>
+        <div class="ob-row"><label for="obSignupPassword">Password</label></div>
+        <span class="ob-field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="obSignupPassword" type="password" autocomplete="new-password" required placeholder="8+ letters and a number"></span>
+        <div class="ob-pair">
+          <div><div class="ob-row"><label for="obSignupLanguage">Language</label></div>
+            <span class="ob-field"><select id="obSignupLanguage">
+              <option value="igbo">Igbo</option><option value="yoruba">Yorùbá</option>
+              <option value="hausa">Hausa</option><option value="pidgin">Pidgin</option>
+              <option value="english" selected>English</option>
+            </select></span></div>
+          <div><div class="ob-row"><label for="obSignupCity">City</label></div>
+            <span class="ob-field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.500"/></svg><input id="obSignupCity" autocomplete="address-level2" placeholder="Awka"></span></div>
+        </div>
+        <label class="ob-check"><input type="checkbox" id="obSignupLearning"> Let Ụlọ learn me (optional self-learning)</label>
+        <button type="submit" class="ob-submit">Create Account</button>
+      </form>
+      <div class="onboarding-card" id="obGuestPanel" hidden>
+        <p class="ob-hint">Guest access has <strong>no time limit</strong>. It is limited by features: control devices, run scenes and routines, use the TV, gestures and Ask Ụlọ.</p>
+        <p class="ob-hint">Members also get phone pairing, the personal assistant, routine creation, alarm control, profile, settings and self-learning.</p>
+        <button type="button" class="ob-submit" id="obGuestBtn">Continue as guest</button>
+      </div>
+      <p class="ob-or"><span>Or continue with</span></p>
+      <div class="ob-social">
+        <button type="button" data-ob-social="Google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12h-8m8 0a8 8 0 1 1-2.500-5.800"/></svg>Google<small>soon</small></button>
+        <button type="button" data-ob-social="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.500-4-2-6-2.500M15 21v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.400 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.700 5.700 5.500 6-.6.6-.6 1.200-.5 2V21"/></svg>GitHub<small>soon</small></button>
+        <button type="button" data-ob-social="Apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c1-1 3-2 5-1 1 .5 2 1.500 2.500 2.500-3 1.500-2.500 6 .5 7-1 2.500-2.500 4.500-4 4.500-1 0-2-.8-4-.8s-3 .8-4 .8c-2.500 0-4.500-5-4.500-8.500S6 7 8 7s3 1 4 1Zm0 0c0-3 1.500-5 4-5.500"/></svg>Apple<small>soon</small></button>
+      </div>
+      <p class="auth-note">Accounts are stored on this device only for now, with salted, hashed passwords. Please do not reuse an important password. Devices and camera are simulated until the Ụlọ Bridge.</p>
+    </div>
+
+    <div class="welcome-panel">
       <ul class="welcome-features">
-        <li><span class="wf-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
-          <div><strong>Speaks your language</strong><small>Voice, gestures, claps, taps and wake word — it mirrors you.</small></div></li>
-        <li><span class="wf-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <div><strong>Security that watches</strong><small>Gate camera, intruder alerts and routines that protect the compound.</small></div></li>
-        <li><span class="wf-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></span>
-          <div><strong>Built for NEPA reality</strong><small>Inverter, generator and prepaid routines keep your home running.</small></div></li>
+        <li><strong>Speaks your language</strong><small>Voice, gestures, claps, taps and wake word in Igbo, Yorùbá, Hausa, Pidgin and English.</small></li>
+        <li><strong>Security that watches</strong><small>Gate camera, intruder alerts and routines that protect the compound.</small></li>
+        <li><strong>Built for NEPA reality</strong><small>Inverter, generator and prepaid routines keep your home running.</small></li>
       </ul>
       <div class="lang-pills" aria-label="Supported languages">
         <span>Igbo</span><span>Yorùbá</span><span>Hausa</span><span>Pidgin</span><span>English</span>
       </div>
-    </div>
-    <div class="auth-shell">
-      <div class="auth-head">
-        <h2 id="onboardingTitle">Create your account</h2>
-        <p id="onboardingSub">Full access: phone pairing, personal assistant, routines,
-        security control, profile, settings and self-learning.</p>
-      </div>
-      <div class="segmented auth-tabs onboarding-tabs" role="tablist" aria-label="Get started">
-        <button type="button" data-ob-tab="signup" class="active">Register</button>
-        <button type="button" data-ob-tab="login">Sign in</button>
-        <button type="button" data-ob-tab="guest">Guest</button>
-      </div>
-      <p class="account-status" id="onboardingStatus" aria-live="polite"></p>
-      <form class="auth-card onboarding-card" id="obSignupForm">
-        <label>Full name<input id="obSignupName" autocomplete="name" required placeholder="Your full name"></label>
-        <label>Email address<input type="email" id="obSignupEmail" autocomplete="email" required placeholder="you@example.com"></label>
-        <label>Password<input type="password" id="obSignupPassword" autocomplete="new-password" required placeholder="8+ characters, letters + a number"></label>
-        <div class="form-grid">
-          <label>Default language
-            <select id="obSignupLanguage">
-              <option value="igbo">Igbo</option><option value="yoruba">Yorùbá</option>
-              <option value="hausa">Hausa</option><option value="pidgin">Pidgin</option>
-              <option value="english" selected>English</option>
-            </select></label>
-          <label>City<input id="obSignupCity" autocomplete="address-level2" placeholder="e.g. Awka, Anambra"></label>
-        </div>
-        <label class="check"><input type="checkbox" id="obSignupLearning">
-          Let Ụlọ learn me (opt-in self-learning tied to my profile)</label>
-        <button type="submit" class="primary-btn">Create account</button>
-        <p class="auth-switch">Already have an account?
-          <button type="button" class="text-btn" data-ob-switch="login">Sign in</button></p>
-      </form>
-      <form class="auth-card onboarding-card" id="obLoginForm" hidden>
-        <label>Email address<input type="email" id="obLoginEmail" autocomplete="email" required placeholder="you@example.com"></label>
-        <label>Password<input type="password" id="obLoginPassword" autocomplete="current-password" required placeholder="Your password"></label>
-        <button type="submit" class="primary-btn">Sign in</button>
-        <p class="auth-switch">New to Ụlọ AI?
-          <button type="button" class="text-btn" data-ob-switch="signup">Create an account</button></p>
-      </form>
-      <div class="auth-card onboarding-card" id="obGuestPanel" hidden>
-        <h3>Continue as guest</h3>
-        <p class="hint">Guest access has <strong>no time limit</strong> — it is limited by
-        features, not by the clock. You can control devices, run scenes and routines,
-        use the TV, gestures and Ask Ụlọ.</p>
-        <p class="hint">Registered members additionally unlock phone pairing, the
-        personal assistant, routine creation, alarm control, profile, settings
-        and self-learning.</p>
-        <button type="button" class="primary-btn" id="obGuestBtn">Continue as guest</button>
-      </div>
-      <p class="auth-note">Prototype note: accounts are stored on this device only for now,
-      with salted, hashed passwords — never plain text. Please do not reuse an
-      important password here. Devices and camera are simulated until the Ụlọ Bridge.</p>
+      <p class="ob-by">by Cyber_Techx Engineering</p>
     </div>
   </section>
 
@@ -476,6 +509,7 @@
 <script src="assets/js/gestures.js"></script>
 <script src="assets/js/routines.js"></script>
 <script src="assets/js/personal-assistant.js"></script>
+<script src="assets/js/lamp-login.js"></script>
 <script src="assets/js/simple-app.js"></script>
 </body>
 </html>
