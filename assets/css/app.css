@@ -146,6 +146,7 @@ h1{font-size:31px;letter-spacing:-.035em}h2{font-size:15px;text-transform:upperc
 .tile.on .icon{color:var(--amber);border-color:rgba(255,176,58,.45);background:rgba(255,176,58,.09)}
 .bottomnav{width:min(560px,100%);background:rgba(4,8,22,.9);backdrop-filter:blur(20px);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
 .bottomnav button{border-radius:16px}.bottomnav button span{display:grid;place-items:center}
+.sec-icon svg,.nav-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav-icon{height:26px}.bottomnav button.active{background:linear-gradient(145deg,rgba(25,215,255,.16),rgba(124,77,255,.16));color:#fff}
 .orb{width:96px;height:96px;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),rgba(25,215,255,.75) 28%,rgba(124,77,255,.9) 68%,#0b1030);box-shadow:0 0 0 12px rgba(25,215,255,.06),0 24px 60px rgba(124,77,255,.38)}
 .orb-core{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 0 28px #fff}
@@ -412,3 +413,65 @@ body.auth-locked{background:#040605}
 @keyframes obWave{0%,100%{opacity:.35}45%{opacity:1}}
 @keyframes obFlow{to{stroke-dashoffset:-20}}
 @keyframes obSpin{to{transform:rotate(360deg)}}
+
+/* ===== phones: lamp beside the form, like on the computer ===== */
+@media(max-width:759px){
+ .onboarding{grid-template-columns:minmax(0,31%) minmax(0,1fr);column-gap:6px;row-gap:8px;align-content:start;
+  padding:calc(10px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom))}
+ .onboarding>.ob-title,.onboarding>.welcome-panel{grid-column:1/-1}
+ .ob-title{flex-direction:row;justify-content:center;gap:12px}
+ .ob-emblem,.lit .ob-emblem{width:58px;height:52px;flex:none}
+ .ob-emblem>i{width:56px;height:56px;margin:-28px}
+ .ob-wordmark{font-size:34px}
+ .ob-tagline{font-size:9px;letter-spacing:.2em;gap:0;margin-top:0!important}
+ .ob-tagline::before,.ob-tagline::after{display:none}
+ .ob-greet{height:18px;font-size:14px;margin-top:0!important}
+
+ /* dark: one big lamp in the middle */
+ .onboarding:not(.lit) .lamp-stage{grid-column:1/-1}
+ .onboarding:not(.lit) .auth-shell{position:absolute;width:1px;height:1px;overflow:hidden}
+ .onboarding:not(.lit) .lamp{height:clamp(300px,56dvh,460px)}
+
+ /* lit: lamp on the left, form on the right */
+ .lit .lamp-stage{grid-column:1;align-self:start;align-items:flex-start;width:100%;margin-top:40px;z-index:1;pointer-events:none}
+ .lit .lamp{height:auto;width:158%;margin-left:-34%;pointer-events:none}
+ .lit .lamp-cord{pointer-events:auto}
+ .lit .lamp-hint{align-self:center;font-size:9px;letter-spacing:.12em;line-height:1.6;margin-top:8px}
+ .lit .auth-shell{grid-column:2;padding:12px 12px 12px;border-radius:18px;width:100%}
+ .smart{display:none}
+ .auth-shell::after{display:none}
+ .ob-kicker,.auth-head p:last-child,.auth-note{display:none}
+ .onboarding .auth-head h2{font-size:26px;margin:0}
+ .onboarding-tabs{gap:14px}
+ .onboarding-tabs button{font-size:13.5px;padding:6px 0 8px}
+ .ob-row{margin:9px 0 4px;font-size:12px}
+ .ob-field{padding:0 10px;gap:7px;border-radius:11px}
+ .ob-field svg{flex-basis:15px;width:15px;height:15px}
+ .ob-field input,.ob-field select{padding:9px 0}
+ .ob-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .ob-pair .ob-field svg{display:none}
+ .ob-check{margin:9px 0;font-size:12px;gap:7px}
+ .ob-submit{padding:12px;font-size:15px}
+ .ob-hint{font-size:12.5px;line-height:1.5;margin:10px 0}
+ .ob-or{margin:12px 0 8px;font-size:9px;letter-spacing:.14em}
+ .ob-social{gap:6px}
+ .ob-social button{padding:7px 2px;font-size:11px;gap:2px}
+ .ob-social small{display:none}
+ .welcome-panel{margin-top:6px}
+ .welcome-features{display:none}
+ .lang-pills{margin-top:8px;gap:5px}
+ .lang-pills span{padding:4px 9px;font-size:11px}
+ .ob-by{margin-top:10px}
+ .onboarding:not(.lit) .welcome-panel{display:none}}
+
+/* ===== touch devices: keep it smooth (no blur, no endless repainting) ===== */
+html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .onboarding{transition:none}
+html.lite .onboarding::before,html.lite .ob-emblem svg,html.lite .lit .ob-emblem svg,html.lite .lit .rim,html.lite .dev svg{filter:none}
+html.lite .ob-emblem,html.lite .ob-emblem>i,html.lite .waves .w,html.lite .spark,html.lite .ob-wordmark,html.lite .lit .lamp-light,
+html.lite .platform ellipse,html.lite .onboarding:not(.lit) .cord-swing,html.lite .ob-submit::after,html.lite .lang-pills span,
+html.lite .ob-kicker i,html.lite .links path,html.lite .lit .dev,html.lite .spin{animation:none}
+html.lite .onboarding.pulled .cord-swing{animation:obPull .6s ease-out}
+html.lite .lamp,html.lite .ob-emblem{transition:none}
+html.lite .ob-pattern,html.lite .ob-watermark,html.lite .ob-emblem svg{transform:none}
+html.lite .dust{display:none}

@@ -9,6 +9,9 @@
   if (!root || !cord) return;
   var hint = document.getElementById('lampHint');
   var step = HUES.length; // off
+  var touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  // Phones get the lighter version: blur and endless animation make them lag.
+  if (touch || window.Capacitor) document.documentElement.classList.add('lite');
 
   function render() {
     var on = step < HUES.length;
@@ -52,7 +55,7 @@
 
   /* dust floating in the light */
   var dust = document.getElementById('dust');
-  for (var i = 0; dust && i < 34; i++) {
+  for (var i = 0; dust && !touch && i < 34; i++) {
     var p = document.createElement('i');
     p.style.left = (Math.random() * 100) + '%';
     p.style.top = (Math.random() * 100) + '%';
@@ -62,19 +65,15 @@
     dust.appendChild(p);
   }
 
-  /* the room leans a little with the pointer or the phone, for depth */
+  /* the room leans a little with the mouse pointer, for depth */
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function lean(x, y) {
     root.style.setProperty('--tx', Math.max(-1, Math.min(1, x)).toFixed(3));
     root.style.setProperty('--ty', Math.max(-1, Math.min(1, y)).toFixed(3));
   }
-  if (!still) {
+  if (!still && !touch) {
     root.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'mouse') lean(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
-    });
-    window.addEventListener('deviceorientation', function (e) {
-      if (e.gamma === null || !root.offsetParent) return;
-      lean(e.gamma / 25, (e.beta - 45) / 25);
     });
   }
 

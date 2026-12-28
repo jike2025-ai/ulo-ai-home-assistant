@@ -1,6 +1,6 @@
 /* Ụlọ AI service worker — the installed app opens offline.
    Bump CACHE when app files change. */
-var CACHE = 'ulo-ai-app-v12';
+var CACHE = 'ulo-ai-app-v13';
 var SHELL = [
   './app.html', './manifest.webmanifest', './assets/css/app.css',
   './assets/js/config.js', './assets/js/parser.js', './assets/js/accounts.js',
