@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ụlọ AI app icon — © Cybertechx Engineering Enterprises / Judah Ike">
-  <title>Ụlọ AI — © Cybertechx Engineering Enterprises / Judah Ike. All rights reserved.</title>
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00d8ff"/><stop offset="1" stop-color="#7b3cff"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="#050a1c"/>
-  <path d="M96 252 L256 104 L416 252" fill="none" stroke="url(#g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M140 232 V392 a24 24 0 0 0 24 24 h184 a24 24 0 0 0 24-24 V232" fill="none" stroke="url(#g)" stroke-width="30" stroke-linecap="round"/>
-  <g fill="none" stroke="#ff9a2e" stroke-width="17" stroke-linecap="round">
-    <path d="M196 356 a84 84 0 0 1 120 0"/>
-    <path d="M222 356 a52 52 0 0 1 68 0"/>
-    <path d="M246 356 a24 24 0 0 1 20 0"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1600"><rect width="1600" height="1600" rx="360" fill="#070d24"/><defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="218" x2="1385" y1="0" y2="0"><stop offset="0" stop-color="#3fffe8"/><stop offset=".35" stop-color="#62a0ee"/><stop offset=".65" stop-color="#8a45f5"/><stop offset="1" stop-color="#0b1fd8"/></linearGradient></defs><g fill="url(#a)"><path d="M218 807V740Q218 708 245 689L781 302V338C781 385 758 415 720 443Z"/><path d="M1385 807V740Q1385 708 1358 689L823 302V338C823 385 846 415 883 443Z"/><path d="M360 815C360 760 385 727 443 692V1060C443 1165 530 1242 625 1242H978C1075 1242 1160 1165 1160 1060V692C1218 727 1244 760 1244 815V1060C1244 1200 1130 1324 985 1324H618C470 1324 360 1200 360 1060Z"/></g><g fill="none" stroke="#ffb454" stroke-width="24" stroke-linecap="round"><path d="M521 1027V937A280 280 0 0 1 1081 937V1027"/><path d="M588 1033V943A213 213 0 0 1 1014 943V1033"/><path d="M630 1064V974A171 171 0 0 1 972 974V1064"/><path d="M659 1105V1015A142 142 0 0 1 943 1015V1105"/><path d="M705 1130V1040A96 96 0 0 1 897 1040V1130"/></g><circle cx="801" cy="309" r="22" fill="#ff9a2e"/></svg>

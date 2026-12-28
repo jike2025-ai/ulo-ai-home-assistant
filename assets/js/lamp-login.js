@@ -62,6 +62,22 @@
     dust.appendChild(p);
   }
 
+  /* the room leans a little with the pointer or the phone, for depth */
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function lean(x, y) {
+    root.style.setProperty('--tx', Math.max(-1, Math.min(1, x)).toFixed(3));
+    root.style.setProperty('--ty', Math.max(-1, Math.min(1, y)).toFixed(3));
+  }
+  if (!still) {
+    root.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse') lean(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+    });
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.gamma === null || !root.offsetParent) return;
+      lean(e.gamma / 25, (e.beta - 45) / 25);
+    });
+  }
+
   window.UloLamp = {
     light: function () { if (step >= HUES.length) { step = 0; render(); } }
   };
