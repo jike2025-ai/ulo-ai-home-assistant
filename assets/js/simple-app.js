@@ -107,6 +107,14 @@
     { id:'generator',    icon:'GEN', name:'Generator' }
   ];
 
+  var SCENE_ICONS = {
+    'welcome-home':'<path d="m4 11 8-7 8 7"/><path d="M6 9.500V20h12V9.500"/><path d="M10 20v-5h4v5"/>',
+    'movie-night':'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3 9 17-5 1 3M8 7.500 11 9M13 6l3 3"/>',
+    'good-night':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/>',
+    'nepa-don-go':'<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',
+    'generator':'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V4h5v3M13 10l-3 4h4l-3 4"/>'
+  };
+
   var state = { lang:'english', power:'nepa', arm:'disarmed', devices:{}, events:[], tv:null, routines:null, routineHistory:[], reminders:[], assistant:null };
   try {
     var saved = JSON.parse(localStorage.getItem('ulo-simple-app') || '{}');
@@ -457,7 +465,7 @@
   /* ---------- scenes & power ---------- */
   function renderScenes() {
     $('#sceneRow').innerHTML = SCENES.map(function (s) {
-      return '<button type="button" data-scene="' + s.id + '">' + s.name + '</button>';
+      return '<button type="button" data-scene="' + s.id + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + SCENE_ICONS[s.id] + '</svg><span>' + s.name + '</span></button>';
     }).join('');
     $$('[data-scene]').forEach(function (b) {
       b.addEventListener('click', function () { runScene(b.dataset.scene); say(sceneReply(b.dataset.scene)); });
@@ -480,6 +488,7 @@
   }
   function setPower(p) {
     state.power = p; save();
+    $('#appShell').dataset.power = p;
     $('#powerLine').textContent = p === 'nepa' ? 'NEPA power on · Inverter 86%'
       : p === 'inverter' ? t('🔋 NEPA don go · Inverter 86% · load-shedding on','🔋 NEPA don go · Inverter na 86% · I don off heavy load')
       : t('⛽ Generator mode · fuel 62%','⛽ Generator dey run · fuel na 62%');

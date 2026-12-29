@@ -485,3 +485,95 @@ html.lite .onboarding.pulled .cord-swing{animation:obPull .6s ease-out}
 html.lite .lamp,html.lite .ob-emblem{transition:none}
 html.lite .ob-pattern,html.lite .ob-watermark,html.lite .ob-emblem svg{transform:none}
 html.lite .dust{display:none}
+
+/* ===== signed-in app: a curved header under the status bar, a floating dock above the phone's buttons.
+   Everything is scoped to #appShell so the login pages are not affected. ===== */
+body:not(.auth-locked){background:var(--bg)}
+#appShell{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));
+ --panel:#0e1732;--panel2:#152044;--edge:rgba(148,178,255,.17);--glow:var(--cyan);--serif:'Ulo Serif',Georgia,serif;
+ padding:0 16px calc(var(--sab) + 108px)}
+#appShell[data-power=inverter]{--glow:var(--amber)}
+#appShell[data-power=generator]{--glow:#ff6b4a}
+/* solid strip behind the Android buttons so content never shows through them */
+#appShell::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 82px);background:linear-gradient(to top,var(--bg) calc(var(--sab) + 34px),transparent);z-index:19;pointer-events:none}
+
+/* header */
+#appShell .appbar{margin:0 -16px;padding:calc(var(--sat) + 22px) 22px 22px;gap:8px;background:var(--bg);backdrop-filter:none;border:0}
+#appShell .appbar::before{content:"";position:absolute;inset:calc(var(--sat) + 10px) 12px 10px;z-index:-1;border-radius:26px;
+ border:1px solid var(--edge);border-bottom:2px solid var(--glow);
+ background:radial-gradient(120% 130% at 0 0,rgba(25,215,255,.20),transparent 55%),radial-gradient(120% 130% at 100% 0,rgba(124,77,255,.28),transparent 60%),var(--panel);
+ box-shadow:0 12px 26px -12px rgba(0,0,0,.8)}
+#appShell .brand{gap:9px;flex:1 1 0;min-width:0;container-type:inline-size}
+@container (max-width:104px){#appShell .brand img{display:none}}
+#appShell .brand img{width:42px;height:42px;border-radius:13px}
+#appShell .brand strong{font:600 21px/1.05 var(--serif);white-space:nowrap}
+#appShell .brand .badge{display:block;width:max-content;margin-top:3px;font:800 9px/1.5 system-ui,sans-serif}
+#appShell .brand small{display:none}
+#appShell .gear{order:3;margin:0;width:44px;height:44px;background:var(--panel2);border-color:var(--edge)}
+#appShell .langwrap{order:2;flex:0 1 122px;min-width:96px;position:relative;display:block}
+#appShell .langwrap>svg{position:absolute;left:12px;top:13px;width:18px;height:18px;pointer-events:none;fill:none;stroke:var(--cyan);stroke-width:1.7}
+#appShell .langwrap select{height:44px;width:100%;max-width:none;padding:0 6px 0 36px;font-size:14px;font-weight:600;border-radius:999px;background-color:var(--panel2);border-color:var(--edge)}
+
+/* type */
+#appShell h1{font:600 34px/1.12 var(--serif);letter-spacing:0;margin:14px 2px 10px}
+#appShell h2{font-size:17px;font-weight:700;text-transform:none;letter-spacing:-.01em;color:var(--text);margin:26px 2px 12px}
+
+/* account line: only on Home, the other pages do not need it */
+#appShell:not(:has(#view-home.active)) #accountChip{display:none}
+#appShell .account-chip{margin:0;padding:10px 14px;text-align:center;border-radius:999px;background:transparent;border-color:var(--edge);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+
+/* greeting and power */
+#appShell .hello{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+#appShell .hello>div{display:contents}
+#appShell .hello h1{grid-column:1/-1;overflow-wrap:anywhere}
+#appShell .hello p{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.4;color:var(--text)}
+#appShell .hello p::before{content:"";flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 4px color-mix(in srgb,var(--glow) 22%,transparent)}
+#appShell .powerchip{min-height:40px;padding:0 14px;font-size:13px;font-weight:700;background:var(--panel2);border-color:var(--edge)}
+
+/* cards */
+#appShell .security-card{margin-top:16px;padding:16px;gap:14px;border-radius:24px;box-shadow:none;border-color:var(--edge);
+ background:linear-gradient(115deg,rgba(25,215,255,.16),rgba(124,77,255,.22)),var(--panel)}
+#appShell .security-card.armed{border-color:rgba(34,197,94,.7)}#appShell .security-card.alerting{border-color:var(--red)}
+#appShell .scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;padding:0}
+#appShell .scenes button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;text-align:left;border-radius:18px;background:var(--panel);border-color:var(--edge);font-size:14px;font-weight:650;line-height:1.25}
+#appShell .scenes button:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
+#appShell .scenes svg{flex:0 0 auto;width:21px;height:21px;fill:none;stroke:var(--cyan);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#appShell .tiles{gap:12px}
+#appShell .tile{min-height:132px;padding:14px;border-radius:24px;box-shadow:none;background:var(--panel);border-color:var(--edge)}
+#appShell .tile.on{border-color:rgba(255,176,58,.75);background:radial-gradient(120% 90% at 0 0,rgba(255,176,58,.24),transparent 70%),var(--panel)}
+#appShell .tile .icon{margin-bottom:12px;border-radius:14px}
+#appShell .tile strong{font-size:15.5px;line-height:1.25}#appShell .tile small{font-size:13px}
+#appShell .tile .state{top:16px;right:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--edge);font-size:11px}
+#appShell .tile.on .state{background:var(--amber);border-color:var(--amber);color:#1b1002}
+#appShell .room{margin:0}
+#appShell .feed{border-radius:24px;border-color:var(--edge)}
+#appShell .segmented{border-radius:20px;background:var(--panel);border-color:var(--edge)}
+#appShell .segmented button{min-height:44px;border-radius:15px;padding:8px 4px;font-size:13px}
+#appShell .row button{min-height:48px;border-radius:16px;background:var(--panel2);border-color:var(--edge)}
+#appShell .events li{border-radius:16px;background:var(--panel);border-color:var(--edge);font-size:14px}
+#appShell .hint{font-size:14px;margin-left:2px;margin-right:2px}
+#appShell .subtabs{margin:0 0 12px;padding:5px;gap:2px;border-radius:999px;background:var(--panel);border-color:var(--edge)}
+#appShell .subtabs button{border-radius:999px;font-size:12.5px;padding:0 4px;min-width:0}
+#appShell #cmdForm{gap:6px;padding:6px;border-radius:999px;background:var(--panel);border:1px solid var(--edge)}
+#appShell #cmdForm input{border:0;background:transparent;padding:10px 12px}
+#appShell #cmdForm button{min-height:44px;padding:0 15px}
+#appShell .auth-card,#appShell .plan,#appShell .profile-head,#appShell .assistant-card{border-radius:24px;box-shadow:none;background-color:var(--panel);border-color:var(--edge)}
+#appShell .plan.featured{border-color:rgba(25,215,255,.55)}
+#appShell .menu>summary{align-items:center;min-height:56px;border-radius:20px;background:var(--panel);border-color:var(--edge)}
+#appShell .profile-head{gap:13px;padding:16px}
+#appShell .profile-head>div:last-child{min-width:0;overflow-wrap:anywhere}
+#appShell .avatar{width:56px;height:56px;font-size:21px}
+#appShell #pairTransport{flex-basis:100%}
+#appShell .signout-btn{border-radius:18px;background:var(--panel2);border-color:var(--edge)}
+
+/* dock */
+#appShell .bottomnav{bottom:calc(var(--sab) + 10px);width:min(536px,calc(100% - 24px));padding:7px;gap:2px;border-radius:28px;
+ background:var(--panel);border:1px solid var(--edge);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#appShell .bottomnav button{min-height:54px;padding:5px 0;border-radius:21px}
+#appShell .bottomnav small{font-size:11.5px;font-weight:600;white-space:nowrap}
+#appShell .bottomnav button.active{background:linear-gradient(145deg,rgba(25,215,255,.24),rgba(124,77,255,.3))}
+#appShell .bottomnav button.active .nav-icon{color:var(--cyan)}
+
+#appShell .toast{bottom:calc(var(--sab) + 96px)}
+#appShell .sheet{padding-bottom:calc(var(--sab) + 16px)}
