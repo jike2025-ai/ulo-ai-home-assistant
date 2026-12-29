@@ -167,7 +167,7 @@ const NOW = 1767000000000;
   ok(app.includes('recordLearning'), 'commands feed self-learning');
   ok(css.includes('.auth-card') && css.includes('.profile-head') &&
      css.includes('repeat(5,1fr)'), 'professional account styling + 5-tab nav');
-  ok(sw.includes('accounts.js') && /ulo-ai-app-v14/.test(sw), 'service worker caches accounts, v10');
+  ok(sw.includes('accounts.js') && /ulo-ai-app-v15/.test(sw), 'service worker caches accounts, v10');
   ok(/PBKDF2/.test(docs) && /never.*plaintext/i.test(docs) && /guest/i.test(docs),
     'docs explain hashing + guest limits');
   ok(/accounts/i.test(readme), 'README mentions accounts');
