@@ -157,6 +157,8 @@ const NOW = 1767000000000;
   ok(!/min left/.test(app) && !/GUEST_TTL_MS \+/.test(app), 'no guest countdown anywhere');
   ok(css.includes('.onboarding') && css.includes('.welcome-panel') && css.includes('.auth-shell'),
     'premium onboarding styling');
+  ok(['login', 'signup', 'guest'].every(function (p) { return html.includes('data-ob-go="' + p + '"'); }) &&
+     html.includes('id="obBack"'), 'phones: welcome page opens a page per form, with a way back');
   ok(css.includes('.sec-icon svg,.nav-icon svg{'), 'menu and security icons are styled');
   ok(app.includes('UloAccounts') && app.includes('ulo-accounts-v1'), 'app persists accounts locally');
   ok(app.includes("requireMember('phone_pairing')") &&
@@ -165,7 +167,7 @@ const NOW = 1767000000000;
   ok(app.includes('recordLearning'), 'commands feed self-learning');
   ok(css.includes('.auth-card') && css.includes('.profile-head') &&
      css.includes('repeat(5,1fr)'), 'professional account styling + 5-tab nav');
-  ok(sw.includes('accounts.js') && /ulo-ai-app-v13/.test(sw), 'service worker caches accounts, v10');
+  ok(sw.includes('accounts.js') && /ulo-ai-app-v14/.test(sw), 'service worker caches accounts, v10');
   ok(/PBKDF2/.test(docs) && /never.*plaintext/i.test(docs) && /guest/i.test(docs),
     'docs explain hashing + guest limits');
   ok(/accounts/i.test(readme), 'README mentions accounts');

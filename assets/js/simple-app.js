@@ -188,6 +188,8 @@
     $('#obGuestPanel').hidden = tab !== 'guest';
     $('#onboardingTitle').textContent = titles[tab][0];
     $('#onboardingSub').textContent = titles[tab][1];
+    // On phones each form is its own page; a launch starts on the welcome page.
+    obPage(booted ? tab : 'welcome');
     // A launch starts in the dark; coming back from inside the app is already lit.
     if (booted && window.UloLamp) window.UloLamp.light();
     window.scrollTo(0, 0);
@@ -206,7 +208,13 @@
     } catch (e) { return; }
     if (accountStatus().signedIn) { accountStore = AC.logout(accountStore).store; saveAccounts(); clearPrivateData(); renderAccount(); }
   }
-  function enterApp() { document.body.classList.remove('auth-locked'); show('home'); }
+  function obPage(page) { $('#onboarding').setAttribute('data-page', page); }
+  function enterApp() {
+    document.body.classList.remove('auth-locked');
+    // Drop the form page from history so Back does not return to it.
+    if (history.state && history.state.ob) history.back();
+    show('home');
+  }
   function renderAccount() {
     if (!AC || !$('#accountChip')) return;
     var st = accountStatus();
@@ -284,6 +292,20 @@
       AC.login(accountStore, { email:$('#obLoginEmail').value,
         password:$('#obLoginPassword').value })
         .then(function (res) { $('#obLoginPassword').value = ''; if (res.ok) rememberSignIn($('#obRemember').checked); applyAccountResult(res, true); }).catch(accountError);
+    });
+    $$('[data-ob-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        showOnboarding(b.dataset.obGo);
+        // A history entry lets the phone's Back button return to the welcome page.
+        history.pushState({ ob: b.dataset.obGo }, '');
+      });
+    });
+    $('#obBack').addEventListener('click', function () {
+      if (history.state && history.state.ob) history.back(); else obPage('welcome');
+    });
+    window.addEventListener('popstate', function (e) {
+      if (!document.body.classList.contains('auth-locked')) return;
+      if (e.state && e.state.ob) showOnboarding(e.state.ob); else obPage('welcome');
     });
     $('#obForgot').addEventListener('click', function () {
       $('#onboardingStatus').textContent = 'Passwords are kept only on this device, so there is no email reset yet. You can create a new account with another email, or continue as guest.';
