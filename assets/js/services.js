@@ -57,6 +57,51 @@
       '<button type="button" class="primary-btn" data-act="signup">Create an account</button>');
   }
 
+  /* ---------- on its own: watch, record, act ---------- */
+  var acting = false, lastLeft = 0, suggestions = [];
+  var temp = load('ulo-temp', 27);
+  function label(a) { return 'Switch ' + (a.on ? 'on ' : 'off ') + app.deviceName(a.id); }
+  function perform(a) {
+    var b = mind(); if (!b) return;
+    b.done[a.key] = B.dayKey(Date.now()); acting = true; app.setDevice(a.id, a.on); acting = false;
+    B.note(b, 'I switched ' + (a.on ? 'on ' : 'off ') + app.deviceName(a.id) + '. ' + a.why + '.'); keep();
+  }
+  function think() {
+    var b = mind(); if (!b || b.authority === 'watch') { suggestions = []; return; }
+    var acts = B.decide(b, { now:Date.now(), temp:temp, devices:app.state.devices, power:app.state.power, away:app.state.arm === 'away' });
+    if (b.authority === 'auto') { suggestions = []; acts.forEach(function (a) { perform(a); alertUser(a.why + '. I switched ' + (a.on ? 'on ' : 'off ') + app.deviceName(a.id) + '.'); }); }
+    else {
+      var fresh = acts.filter(function (a) { return !suggestions.some(function (x) { return x.key === a.key; }); });
+      suggestions = acts;
+      fresh.forEach(function (a) { alertUser(a.why + '. Open Ụlọ Brain if you want me to ' + label(a).toLowerCase() + '.'); });
+    }
+  }
+  /* The person is going out: check without being asked. */
+  function depart(switchOff) {
+    var b = mind(); if (!b || Date.now() - lastLeft < 60000) return '';
+    lastLeft = Date.now();
+    var said = [], left = B.leftBehind(b);
+    if (left.length) said.push(B.forgetMessage(left, myName()));
+    if (switchOff && b.authority === 'auto') {
+      var off = ['ac', 'fan', 'light', 'bedlight', 'tv', 'socket'].filter(function (id) { return app.state.devices[id]; });
+      acting = true; off.forEach(function (id) { app.setDevice(id, false); }); acting = false;
+      if (off.length) said.push('I switched off ' + off.map(app.deviceName).join(', ') + '.');
+    }
+    B.note(b, 'You went out. ' + (said.join(' ') || 'Nothing was left behind.')); keep();
+    var text = said.join(' ');
+    if (text) alertUser(text);
+    return text;
+  }
+  var changed = function (id, on) {
+    var b = mind(); if (!b) return;
+    if (!acting) {
+      if (!on) B.overruled(b, id, Date.now()); else B.learnSwitch(b, id, true, Date.now());
+      B.note(b, app.deviceName(id) + (id === 'door' || id === 'lock' ? (on ? ' locked.' : ' opened.') : (on ? ' switched on.' : ' switched off.')));
+      keep();
+      if (!on && (id === 'door' || id === 'lock')) setTimeout(function () { depart(false); }, 0);
+    }
+  };
+
   var MOODS = [
     { id:'night', name:'Night light', color:'#ffd27a', on:true }, { id:'date', name:'Date', color:'#4fd8e8', on:true },
     { id:'party', name:'Owambe', color:'#d65cff', on:true }, { id:'xmas', name:'Christmas', color:'#ff5c6c', on:true },
@@ -78,6 +123,17 @@
       }).join('');
       var words = B.top(b.words, 8), langs = B.top(b.langs, 2);
       var left = B.leftBehind(b);
+      var AUTH = [['auto', 'Act on my own'], ['ask', 'Ask me first'], ['watch', 'Only watch']];
+      var mine = '<h2>What Ụlọ may do</h2>' + card('<div class="segmented">' + AUTH.map(function (x) {
+          return '<button type="button" data-auth="' + x[0] + '" class="' + (b.authority === x[0] ? 'active' : '') + '" aria-pressed="' + (b.authority === x[0]) + '">' + x[1] + '</button>';
+        }).join('') + '</div><p class="hint">It never opens the gate or a lock, and never disarms the alarm.</p>' +
+        '<label>Room temperature now (simulated sensor): <output id="tempOut">' + temp + '°C</output><input type="range" id="temp" min="20" max="36" value="' + temp + '"></label>' +
+        '<p class="hint">You seem comfortable at about ' + b.comfort + '°C. Ụlọ adjusts this when you overrule it.</p>' +
+        suggestions.map(function (a, i) { return '<button type="button" class="ghost-btn" data-do="' + i + '">' + esc(label(a)) + '</button>'; }).join('')) +
+        '<h2>What Ụlọ noticed</h2>' + card(b.log.length ? '<ul class="events">' + b.log.slice(0, 6).map(function (x) { return '<li>' + esc(x.text) + '<small>' + when(x.at) + '</small></li>'; }).join('') + '</ul>' : '<p class="hint">Records appear as you use your home.</p>') +
+        '<h2>Library</h2>' + card(Object.keys(B.KNOWLEDGE).concat(Object.keys(b.library)).filter(function (k, i, a) { return a.indexOf(k) === i; }).map(function (k) {
+          return '<p><strong>' + esc(k) + '</strong> <span class="hint">' + esc(b.library[k] || B.KNOWLEDGE[k]) + (B.usualPlace(b, k) ? '. Usually ' + esc(B.usualPlace(b, k)) : '') + '</span></p>';
+        }).join(''), 'library');
       return card('<form id="tellForm" class="tell"><input id="tellInput" autocomplete="off" aria-label="Tell Ụlọ about you" placeholder="I like jollof rice"><button type="submit">Tell</button></form>' +
           '<p class="hint">Try: “my keys are on the parlour table”, “I leave for work at 7:30”, “where is my wallet”.</p><p class="reply" id="tellReply" aria-live="polite"></p>') +
         '<h2>About you</h2>' + card('<p>' + esc(B.summary(b)) + '</p>' +
@@ -91,7 +147,7 @@
           '<label>My phone number for SMS<input type="tel" id="smsPhone" value="' + esc(b.phone) + '" placeholder="080…"></label>' +
           '<button type="button" class="primary-btn" data-act="leaving">I am leaving now</button>' +
           (left.length ? '<a class="ghost-btn" id="smsLink" href="sms:' + encodeURIComponent(b.phone) + '?body=' + encodeURIComponent(B.forgetMessage(left, myName())) + '">Send this as an SMS</a>' : '') +
-          '<p class="hint">Ụlọ checks at your leaving time on work days while the app is open. Automatic SMS needs an SMS service, which is not connected yet.</p>');
+          '<p class="hint">Ụlọ checks at your leaving time on work days while the app is open. Automatic SMS needs an SMS service, which is not connected yet.</p>') + mine;
     }],
     todo:['To-Do', function () {
       var b = mind(); if (!b) return membersOnly();
@@ -140,7 +196,7 @@
     }],
     home:['Home management', function () {
       var st = app.status(), name = st.user ? st.user.profile.homeName : 'Guest home';
-      return card(row('Home name', '', 'data-profile="secProfile"', esc(name)) + row('Rooms and devices', '', 'data-tab="rooms"') +
+      return card(row('Home name', '', 'data-profile="secProfile"', esc(name)) + row('My Home in 3D', '', 'data-page="home3d"') + row('Rooms and devices', '', 'data-tab="rooms"') +
           row('Phone and assistant', 'Calls, messages, calendar (simulated)', 'data-tab="ask" data-sub="assistant"'), 'list') +
         card(row('Third-party devices', 'Google Home, Tuya and Matter arrive with the Ụlọ Bridge', 'data-act="soon"', 'Not linked'), 'list');
     }],
@@ -221,13 +277,15 @@
   };
 
   $('#appShell').addEventListener('click', function (e) {
-    var el = e.target.closest('[data-page],[data-act],[data-tab],[data-profile],[data-mood],[data-mode],[data-add],[data-del]');
+    var el = e.target.closest('[data-page],[data-act],[data-tab],[data-profile],[data-mood],[data-mode],[data-add],[data-del],[data-auth],[data-do]');
     if (!el) return;
     var d = el.dataset;
     if (d.page) open(d.page);
     else if (d.tab) goTab(d.tab, d.sub);
     else if (d.profile) { goTab('profile'); var sec = document.getElementById(d.profile); sec.open = true; sec.scrollIntoView({ block:'center' }); }
     else if (d.act) ACTIONS[d.act]();
+    else if (d.auth) { var bb = mind(); bb.authority = d.auth; keep(); think(); render(); }
+    else if (d.do) { perform(suggestions.splice(+d.do, 1)[0]); render(); }
     else if (d.mood) {
       var m = MOODS.filter(function (x) { return x.id === d.mood; })[0];
       store('ulo-mood', m.id); app.setDevice('light', m.on); render();
@@ -251,6 +309,7 @@
   shell.addEventListener('change', function (e) {
     var el = e.target, b = mind();
     if (el.dataset.todo) { b.todos.forEach(function (t) { if (t.id === el.dataset.todo) t.done = el.checked; }); keep(); render(); }
+    else if (el.id === 'temp') { temp = +el.value; store('ulo-temp', temp); think(); render(); }
     else if (el.id === 'leaveTime') { b.leave.time = el.value; b.alertedOn = ''; keep(); }
     else if (el.id === 'smsPhone') { b.phone = el.value.replace(/[^\d+ ]/g, ''); keep(); render(); }
     else if (el.id === 'tariff') { store('ulo-tariff', Math.max(0, +el.value || 0)); render(); }
@@ -296,7 +355,7 @@
     try {
       var ids = load('ulo-accounts-v1', { users:[] }).users.map(function (u) { return u.id; });
       Object.keys(localStorage).forEach(function (k) {
-        if (k.indexOf('ulo-brain-v1:') === 0 && ids.indexOf(k.slice(13)) === -1) localStorage.removeItem(k);
+        if ((k.indexOf('ulo-brain-v1:') === 0 || k.indexOf('ulo-plan-v1:') === 0) && ids.indexOf(k.slice(k.indexOf(':') + 1)) === -1) localStorage.removeItem(k);
       });
     } catch (e) {}
   }
@@ -312,17 +371,21 @@
       var left = B.leftBehind(b);
       if (left.length) alertUser(B.forgetMessage(left, myName()));
     }
-    badge();
+    think(); badge();
   }
   setInterval(tick, 20000);
   setTimeout(tick, 1500);
 
   window.UloServices = {
-    open:open, close:closeAll,
+    open:open, close:closeAll, changed:changed,
+    armed:function (mode) { if (mode === 'away') setTimeout(function () { depart(true); }, 0); },
+    addPage:function (id, title, html) { PAGES[id] = [title, html]; },
+    refresh:render, mind:mind,
     /* Ask Ụlọ and voice: give the brain first look at what was said. */
     hear:function (raw, lang) {
       var b = mind(); if (!b) return null;
       B.observe(b, raw, lang);
+      if (B.isLeaving(raw)) { keep(); return depart(true) || 'Safe journey! You have your things.'; }
       var reply = B.hear(b, raw); keep();
       return reply;
     }

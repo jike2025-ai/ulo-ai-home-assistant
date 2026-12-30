@@ -648,3 +648,36 @@ body.page-open{overflow:hidden}
 #appShell .scard .ghost-btn{width:100%;background:transparent;color:var(--text);font-size:15px;cursor:pointer}
 #appShell .scard .events .todo label{display:flex;flex-direction:row;align-items:center;gap:12px}
 #appShell .arms .active i{background-origin:border-box}
+#appShell .scard output{color:var(--cyan)}
+#appShell .scard input[type=range]{padding:0;min-height:34px;border:0;background:transparent;accent-color:var(--cyan)}
+#appShell .scard.library{max-height:300px;overflow-y:auto;gap:8px}
+#appShell .scard.library strong{text-transform:capitalize}
+
+/* ===== my home in 3D ===== */
+#appShell .home3d-card{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 16px;text-align:left;border-radius:22px;border:1px solid var(--edge);color:var(--text);background:linear-gradient(115deg,rgba(255,176,58,.16),rgba(124,77,255,.2)),var(--panel);cursor:pointer}
+#appShell .home3d-card span{flex:1}#appShell .home3d-card strong{display:block;font-size:16px}#appShell .home3d-card small{color:var(--muted)}
+#appShell .home3d-card b{font-size:26px;color:var(--muted)}
+#appShell .home3d-card i{width:34px;height:34px;border-radius:5px;transform:rotateX(55deg) rotateZ(45deg);background:linear-gradient(#ffd27a,#ffd27a) 0 0/48% 48% no-repeat,#24386f;border:3px solid var(--cyan);box-shadow:6px 6px 0 #101a3d}
+#appShell .stage{position:relative;height:380px;margin-top:8px;overflow:hidden;border-radius:24px;border:1px solid var(--edge);perspective:1100px;touch-action:pan-y;background:radial-gradient(circle at 50% 40%,#17244d,#060b1c 75%)}
+#appShell .floor{position:absolute;left:50%;top:52%;transform-style:preserve-3d}
+#appShell .h-room{position:absolute;transform-style:preserve-3d;background:#16234b;border:1px solid #6f8cd8;cursor:pointer}
+#appShell .h-room.lit{background:radial-gradient(circle,#ffe2a0,#8a6a35)}
+#appShell .h-room.open-air{background:#12382f}
+#appShell .h-room.picked{outline:3px solid var(--cyan);outline-offset:-3px}
+#appShell .w{position:absolute;background:rgba(122,160,255,.3);border-top:2px solid #a9c2ff;pointer-events:none}
+#appShell .w.n{left:0;top:0;width:100%;height:26px;transform-origin:top;transform:rotateX(90deg);border-top:0;border-bottom:2px solid #a9c2ff}
+#appShell .w.s{left:0;bottom:0;width:100%;height:26px;transform-origin:bottom;transform:rotateX(-90deg)}
+#appShell .w.wst{left:0;top:0;width:26px;height:100%;transform-origin:left;transform:rotateY(-90deg);border-top:0;border-right:2px solid #a9c2ff}
+#appShell .w.e{right:0;top:0;width:26px;height:100%;transform-origin:right;transform:rotateY(90deg);border-top:0;border-left:2px solid #a9c2ff}
+#appShell .open-air .w{height:9px}#appShell .open-air .w.e,#appShell .open-air .w.wst{width:9px;height:100%}
+#appShell .h-name{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:10px;font-weight:800;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000}
+#appShell .h-devs{position:absolute;inset:14px 2px 2px;display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center;transform-style:preserve-3d}
+#appShell .h-dev{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #56689c;background:#0b1230;font-size:12px;line-height:1;cursor:pointer}
+#appShell .h-dev.on{border-color:var(--amber);background:#4a3510;box-shadow:0 0 14px var(--amber)}
+#appShell .h-hub{padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;color:#04101c;background:var(--cyan);box-shadow:0 0 16px var(--cyan);align-self:center}
+#appShell .pair.even{grid-template-columns:1fr 1fr;margin-top:10px}
+#appShell .page .ghost-btn{width:100%;background:transparent;color:var(--text);font-size:15px;cursor:pointer}
+#appShell .scard .chips{margin:0}
+#appShell .nudges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#appShell .nudges button{min-height:44px;border-radius:14px;border:1px solid var(--edge);background:var(--panel2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+#appShell .h-name{right:auto;left:50%;top:22%;padding:2px 7px;border-radius:99px;background:rgba(4,8,22,.85);text-shadow:none}

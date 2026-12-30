@@ -444,9 +444,11 @@
     });
   }
   function toggleDevice(id, force) {
+    var before = !!state.devices[id];
     state.devices[id] = force !== undefined ? force : !state.devices[id];
     if (id === 'tv' && state.tv) { state.tv.power = !!state.devices.tv; if (!state.tv.power) state.tv.playing = false; }
     save(); renderDevices(); renderTv();
+    if (before !== !!state.devices[id] && window.UloServices) window.UloServices.changed(id, !!state.devices[id]);
     return state.devices[id];
   }
 
@@ -517,6 +519,7 @@
   }
   function setArm(mode) {
     state.arm = mode; renderArm();
+    if (window.UloServices) window.UloServices.armed(mode);
     logEvent(mode === 'disarmed' ? t('🔓 Alarm disarmed','🔓 Alarm don off') : t('🛡️ Alarm armed (','🛡️ Alarm don set (') + mode + ')');
   }
   $$('[data-arm]').forEach(function (b) { b.addEventListener('click', function () { if (requireMember('alarm_control')) setArm(b.dataset.arm); }); });
@@ -1133,7 +1136,7 @@
   window.UloApp = {
     state:state, show:show, say:say, notify:notify, setArm:setArm, requireMember:requireMember,
     status:accountStatus, command:handleCommand,
-    setDevice:toggleDevice,
+    setDevice:toggleDevice, devices:DEVICES,
     deviceName:function (id) { var d = device(id); return d ? d.name : id; },
     signup:function () { showOnboarding('signup'); }
   };

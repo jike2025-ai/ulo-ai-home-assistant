@@ -44,4 +44,27 @@ ok(JSON.stringify(B.create(JSON.parse(JSON.stringify(b)))) === JSON.stringify(b)
 
 const e = B.energy({ light:true, fan:true, ac:false }, 200);
 ok(e.watts === 70 && e.kwhDay === 1.7 && e.costDay === 336, 'energy estimate');
+// watches, learns and acts
+const c = B.create();
+const hot = { now, temp:31, devices:{}, power:'nepa', away:false };
+let acts = B.decide(c, hot);
+ok(acts.length === 1 && acts[0].id === 'ac' && acts[0].on, 'cools a hot room on its own');
+ok(B.decide(c, Object.assign({}, hot, { power:'inverter' }))[0].id === 'fan', 'spares the inverter');
+ok(!B.decide(c, Object.assign({}, hot, { away:true })).length, 'nothing when nobody is home');
+c.done['cool-ac'] = B.dayKey(now);
+ok(B.decide(c, { now, temp:24, devices:{ ac:true }, power:'nepa', away:false })[0].on === false, 'stops once cool');
+B.overruled(c, 'ac', now);
+ok(c.comfort === 27 && !B.decide(c, hot).length, 'learns from being overruled');
+[1, 2, 3].forEach(d => B.learnSwitch(c, 'light', true, new Date(2026, 11, d, 19, 0).getTime()));
+acts = B.decide(c, { now:new Date(2026, 11, 30, 19, 5).getTime(), temp:26, devices:{}, power:'nepa', away:false });
+ok(acts.length === 1 && acts[0].id === 'light', 'picks up a habit');
+[1, 2, 3].forEach(d => B.learnSwitch(c, 'pump', true, new Date(2026, 11, d, 19, 0).getTime()));
+ok(!c.habits['pump@19'], 'never automates the pump');
+ok(/wallet/.test(B.whatIs(c, 'a wallet')), 'built-in library');
+ok(/blue pouch/.test(B.hear(c, 'the blue pouch is my wallet', now)) && /blue pouch/.test(B.hear(c, 'what is wallet', now)), 'taught library');
+B.see(c, 'keys', 'in the kitchen', now, 'camera');
+delete c.things.keys;
+ok(/usually in the kitchen/.test(B.hear(c, 'where are my keys', now)), 'knows the usual place');
+ok(B.isLeaving('I dey go out') && B.isLeaving('bye') && !B.isLeaving('I like going out'), 'hears a goodbye');
+ok(c.log.length > 0 && B.create(JSON.parse(JSON.stringify(c))).comfort === 27, 'records are kept');
 console.log('brain.test.js:', n, 'checks passed');

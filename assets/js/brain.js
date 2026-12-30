@@ -22,7 +22,17 @@
     var i = input && typeof input === 'object' ? input : {};
     var b = { learn:i.learn !== false, see:i.see !== false, phone:clip(i.phone, 20),
       leave:{ time:/^\d\d:\d\d$/.test(i.leave && i.leave.time) ? i.leave.time : '', days:[1, 2, 3, 4, 5] },
-      facts:[], things:{}, todos:[], words:{}, langs:{}, alerts:[], alertedOn:clip(i.alertedOn, 10) };
+      facts:[], things:{}, todos:[], words:{}, langs:{}, alerts:[], alertedOn:clip(i.alertedOn, 10),
+      authority:['auto', 'ask', 'watch'].indexOf(i.authority) !== -1 ? i.authority : 'auto',
+      comfort:+i.comfort >= 18 && +i.comfort <= 32 ? +i.comfort : 26,
+      library:{}, places:{}, habits:{}, done:{}, log:[] };
+    Object.keys(i.library || {}).slice(0, 200).forEach(function (k) { b.library[clip(k, 40)] = clip(i.library[k], 80); });
+    ['places', 'habits', 'done'].forEach(function (k) {
+      Object.keys(i[k] || {}).slice(0, 300).forEach(function (n) { b[k][n] = JSON.parse(JSON.stringify(i[k][n])); });
+    });
+    (Array.isArray(i.log) ? i.log : []).slice(0, 200).forEach(function (x) {
+      if (x && x.text) b.log.push({ text:clip(x.text, 200), at:+x.at || 0 });
+    });
     if (i.leave && Array.isArray(i.leave.days))
       b.leave.days = i.leave.days.filter(function (d) { return d >= 0 && d <= 6; });
     (Array.isArray(i.facts) ? i.facts : []).slice(-100).forEach(function (f) {
@@ -51,8 +61,72 @@
     if (b.facts.length > 100) b.facts.shift();
   }
 
+  function note(b, text, now) {
+    b.log.unshift({ text:clip(text, 200), at:now || Date.now() });
+    if (b.log.length > 200) b.log.length = 200;
+  }
   function see(b, item, place, now, by) {
-    b.things[itemName(item)] = { place:clip(place, 50).replace(/[.!]+$/, ''), at:now || Date.now(), by:by || 'you' };
+    var n = itemName(item);
+    place = clip(place, 50).replace(/[.!]+$/, '');
+    b.things[n] = { place:place, at:now || Date.now(), by:by || 'you' };
+    if (/with (me|you)/i.test(place)) return;
+    b.places[n] = b.places[n] || {};
+    b.places[n][place] = (b.places[n][place] || 0) + 1;
+    note(b, by === 'camera' ? 'Camera saw your ' + n + ' ' + place + '.' : 'You told me where your ' + n + ' can be found: ' + place + '.', now);
+  }
+  function usualPlace(b, n) { return top(b.places[n] || {}, 1)[0] || ''; }
+
+  /* What Ụlọ knows things are. The person can teach it more: “a blue bag is my work bag”. */
+  var KNOWLEDGE = {
+    wallet:'holds your money and cards; you carry it out', keys:'open your doors; you carry them out',
+    phone:'how Ụlọ reaches you; you carry it out', 'work bag':'goes with you to work', laptop:'your work computer',
+    glasses:'help you see', 'id card':'proves who you are at work', cup:'for drinking; it stays at home',
+    ac:'cools a room and uses the most power', fan:'moves air and uses little power', fridge:'keeps food cold; leave it on',
+    pump:'fills the water tank', gate:'keeps the compound secure; Ụlọ never opens it on its own',
+    nepa:'the public power supply', inverter:'battery power when NEPA goes; go easy on heavy loads'
+  };
+  function whatIs(b, raw) {
+    var n = itemName(String(raw).replace(/^(a|an|the)\s+/i, ''));
+    var meaning = b.library[n] || KNOWLEDGE[n];
+    return meaning ? n + ': ' + meaning + (usualPlace(b, n) ? '. Usually ' + usualPlace(b, n) : '') + '.' : '';
+  }
+  function isLeaving(text) {
+    return /^(bye|bye bye|goodbye|see you|i(?: am|'m| dey)? (?:going|go|comot|leaving)(?: out| to work| now| work)?|i dey go|i don comot)[.! ]*$/i.test(clip(text));
+  }
+
+  /* ---- habits: the same switch at the same hour on three different days ---- */
+  var HABIT_OK = { light:1, bedlight:1, fan:1, tv:1, socket:1 };
+  function dayKey(now) { var d = new Date(now); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function learnSwitch(b, id, on, now) {
+    if (!b.learn || !HABIT_OK[id] || !on) return;
+    var k = id + '@' + new Date(now).getHours(), days = b.habits[k] || [];
+    if (days.indexOf(dayKey(now)) === -1) days.push(dayKey(now));
+    b.habits[k] = days.slice(-7);
+  }
+
+  /* What Ụlọ should do right now. ctx: {now, temp, devices, power, away}. */
+  function decide(b, ctx) {
+    var out = [], today = dayKey(ctx.now), hour = new Date(ctx.now).getHours();
+    function want(key, id, on, why) {
+      if (b.done[key] !== today) out.push({ key:key, id:id, on:on, why:why });
+    }
+    if (!ctx.away) {
+      if (ctx.temp >= b.comfort + 2) {
+        if (ctx.power === 'inverter') { if (!ctx.devices.fan) want('cool-fan', 'fan', true, 'It is ' + ctx.temp + '°C and you are on inverter, so the fan will save your battery'); }
+        else if (!ctx.devices.ac) want('cool-ac', 'ac', true, 'It is ' + ctx.temp + '°C, warmer than you like (' + b.comfort + '°C)');
+      }
+      Object.keys(HABIT_OK).forEach(function (id) {
+        if (!ctx.devices[id] && (b.habits[id + '@' + hour] || []).length >= 3) want('habit-' + id, id, true, 'You usually switch this on around now');
+      });
+    }
+    if (ctx.devices.ac && b.done['cool-ac'] === today && ctx.temp <= b.comfort - 1) want('warm-ac', 'ac', false, 'The room has cooled to ' + ctx.temp + '°C');
+    return out;
+  }
+  /* The person switched off something Ụlọ had switched on: leave it alone today, and learn. */
+  function overruled(b, id, now) {
+    var today = dayKey(now);
+    if (id === 'ac' && b.done['cool-ac'] === today) { b.comfort = Math.min(32, b.comfort + 1); note(b, 'You switched the AC off, so I now treat ' + b.comfort + '°C as comfortable.', now); }
+    ['habit-' + id, id === 'ac' ? 'cool-ac' : 'cool-' + id].forEach(function (k) { b.done[k] = today; });
   }
 
   /* How the person talks: language mix and favourite words (counts only). */
@@ -113,7 +187,11 @@
     var s = clip(raw, 160).replace(/[?!.]+$/, ''), m;
     if ((m = s.match(/^where(?: is| are|'s)? (?:my|the) (.+?)(?: dey)?$/i)) || (m = s.match(/^(?:wey|where) my (.+?)(?: dey)?$/i))) {
       var n = itemName(m[1]), th = b.things[n];
-      return th ? 'Your ' + n + ' was last seen ' + th.place + '.' : 'I have not seen your ' + n + ' yet.';
+      if (th) return 'Your ' + n + ' was last seen ' + th.place + '.';
+      return 'I have not seen your ' + n + ' yet.' + (usualPlace(b, n) ? ' It is usually ' + usualPlace(b, n) + '.' : '');
+    }
+    if ((m = s.match(/^(?:what is|what's|wetin be) (?:a |an |the )?([\p{L}\p{M} ]{2,30})$/iu))) {
+      var known = whatIs(b, m[1]); if (known) return known;
     }
     if (/^(what do (you|u) know about me|what do i (like|eat)|who am i)$/i.test(s)) return summary(b);
     if ((m = s.match(/^remind me (?:to |about )?(.+)$/i))) {
@@ -121,6 +199,11 @@
       return 'Okay, I will remind you: ' + todo.text + (todo.due ? ' (' + new Date(todo.due).toLocaleString([], { weekday:'short', hour:'2-digit', minute:'2-digit' }) + ').' : '.');
     }
     if (!b.learn) return null;
+    if ((m = s.match(/^(?:an? |the |this |that )?(.{2,40}?) (?:is|be) my (wallet|keys?|phone|work bag|bag|laptop|glasses|id card|cup)$/i)) && !/^(where|what)\b/i.test(s)) {
+      var thing = itemName(m[2]); b.library[thing] = 'your ' + thing + ' is the ' + m[1].toLowerCase();
+      note(b, 'Learned: your ' + thing + ' is the ' + m[1].toLowerCase() + '.', now);
+      return 'Saved in my library: your ' + thing + ' is the ' + m[1].toLowerCase() + '.';
+    }
     if ((m = s.match(/^i (?:usually |normally )?(?:leave|comot|go)(?: home| for work| go work| to work)* (?:by|at) (\d{1,2})(?::(\d\d))?\s*(am|pm)?$/i))) {
       var h = +m[1]; if (m[3]) h = (h % 12) + (/pm/i.test(m[3]) ? 12 : 0);
       if (h > 23 || +(m[2] || 0) > 59) return null;
@@ -182,7 +265,8 @@
 
   var api = { ITEMS:ITEMS, WATTS:WATTS, create:create, hear:hear, observe:observe, top:top, see:see, addTodo:addTodo,
     summary:summary, leftBehind:leftBehind, forgetMessage:forgetMessage, timeToCheck:timeToCheck,
-    markChecked:markChecked, energy:energy };
+    markChecked:markChecked, energy:energy, note:note, usualPlace:usualPlace, whatIs:whatIs, isLeaving:isLeaving,
+    learnSwitch:learnSwitch, decide:decide, overruled:overruled, dayKey:dayKey, KNOWLEDGE:KNOWLEDGE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.UloBrain = api;
 })(typeof window !== 'undefined' ? window : globalThis);
