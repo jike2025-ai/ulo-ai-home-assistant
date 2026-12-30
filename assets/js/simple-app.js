@@ -185,6 +185,7 @@
 
   function showOnboarding(tab) {
     document.body.classList.add('auth-locked');
+    if (window.UloServices) window.UloServices.close();
     var titles = { signup:['Sign Up','Create an account to get started'],
       login:['Welcome','Log in to continue to your account'],
       guest:['Guest','Look around first. No account needed.'] };
@@ -443,9 +444,11 @@
     });
   }
   function toggleDevice(id, force) {
+    var before = !!state.devices[id];
     state.devices[id] = force !== undefined ? force : !state.devices[id];
     if (id === 'tv' && state.tv) { state.tv.power = !!state.devices.tv; if (!state.tv.power) state.tv.playing = false; }
     save(); renderDevices(); renderTv();
+    if (before !== !!state.devices[id] && window.UloServices) window.UloServices.changed(id, !!state.devices[id]);
     return state.devices[id];
   }
 
@@ -516,6 +519,7 @@
   }
   function setArm(mode) {
     state.arm = mode; renderArm();
+    if (window.UloServices) window.UloServices.armed(mode);
     logEvent(mode === 'disarmed' ? t('🔓 Alarm disarmed','🔓 Alarm don off') : t('🛡️ Alarm armed (','🛡️ Alarm don set (') + mode + ')');
   }
   $$('[data-arm]').forEach(function (b) { b.addEventListener('click', function () { if (requireMember('alarm_control')) setArm(b.dataset.arm); }); });
@@ -907,6 +911,8 @@
     try { var n = (+localStorage.getItem('ulo-try-count') || 0) + 1; localStorage.setItem('ulo-try-count', n);
       var tc = $('#tryCount'); if (tc) tc.textContent = pack.tried(n); } catch (e) {}
     recordLearning({ language: lang, device: p.device || null, scene: p.scene || null });
+    var remembered = window.UloServices && window.UloServices.hear(raw, lang);
+    if (remembered) return say(remembered);
     if (handlePersonalCommand(raw)) return;
     var d = p.device ? device(p.device) : null;
     if (p.intent === 'negated') return say(t('Okay, I will not do that.','Okay, I no go do am.'));
@@ -1126,7 +1132,16 @@
   })();
 
   /* ---------- settings ---------- */
+  /* What the Home services pages may use (services.js). */
+  window.UloApp = {
+    state:state, show:show, say:say, notify:notify, setArm:setArm, requireMember:requireMember,
+    status:accountStatus, command:handleCommand,
+    setDevice:toggleDevice, devices:DEVICES,
+    deviceName:function (id) { var d = device(id); return d ? d.name : id; },
+    signup:function () { showOnboarding('signup'); }
+  };
   $('#gearBtn').addEventListener('click', function () {
+    if (window.UloServices) return window.UloServices.open('settings');
     show('profile');
     var st = accountStatus();
     var target = st.signedIn && st.role === 'member' ? $('#secSettings') : $('#secApp');

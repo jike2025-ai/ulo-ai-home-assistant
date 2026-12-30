@@ -1,13 +1,13 @@
 /* Ụlọ AI service worker — the installed app opens offline.
    Bump CACHE when app files change. */
-var CACHE = 'ulo-ai-app-v15';
+var CACHE = 'ulo-ai-app-v17';
 var SHELL = [
   './app.html', './manifest.webmanifest', './assets/css/app.css',
   './assets/js/config.js', './assets/js/parser.js', './assets/js/accounts.js',
   './assets/js/gestures.js', './assets/js/lamp-login.js',
   './assets/fonts/crimson-pro-latin-600-normal.woff2', './assets/fonts/crimson-pro-latin-ext-600-normal.woff2',
   './assets/fonts/crimson-pro-vietnamese-600-normal.woff2', './assets/js/routines.js',
-  './assets/js/personal-assistant.js', './assets/js/simple-app.js',
+  './assets/js/personal-assistant.js', './assets/js/simple-app.js', './assets/js/brain.js', './assets/js/services.js', './assets/js/home3d.js',
   './assets/ulo-ai-logo.svg', './assets/ulo-mark.svg', './assets/ulo-ai-icon.svg',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png'
 ];
