@@ -681,3 +681,14 @@ body.page-open{overflow:hidden}
 #appShell .nudges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #appShell .nudges button{min-height:44px;border-radius:14px;border:1px solid var(--edge);background:var(--panel2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
 #appShell .h-name{right:auto;left:50%;top:22%;padding:2px 7px;border-radius:99px;background:rgba(4,8,22,.85);text-shadow:none}
+
+/* Local hub (on-premise server) panel */
+.hub-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:12px}
+.hub-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.hub-badge{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.hub-badge.on{color:#22c55e;border-color:rgba(34,197,94,.6)}
+.hub-devices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hub-device{background:transparent;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--text);cursor:pointer}
+.hub-device strong{display:block;font-size:15px}.hub-device small{color:var(--muted)}
+.hub-device.on{border-color:rgba(255,154,46,.75)}
+.hub-log{margin-top:12px;font-size:13px}
