@@ -97,7 +97,73 @@
         .pbkdf2Sync(String(password), Buffer.from(saltHex, 'hex'), iterations, 32, 'sha256')
         .toString('hex'));
     }
+    // Opened from the home server over plain http, where browsers switch off crypto.subtle.
+    if (typeof TextEncoder !== 'undefined') return Promise.resolve(bytesToHex(pbkdf2(new TextEncoder().encode(String(password)), hexToBytes(saltHex), iterations)));
     return Promise.reject(new Error('Secure password hashing is not available in this browser.'));
+  }
+  /* PBKDF2-HMAC-SHA-256 in plain JavaScript, same result as the browser's own. */
+  var K = [], H0 = [];
+  (function () {
+    for (var n = 2; K.length < 64; n++) {
+      for (var d = 2; d * d <= n; d++) if (n % d === 0) break;
+      if (d * d <= n) continue;
+      if (H0.length < 8) H0.push((Math.pow(n, 1 / 2) % 1 * 4294967296) >>> 0);
+      K.push((Math.pow(n, 1 / 3) % 1 * 4294967296) >>> 0);
+    }
+  })();
+  function compress(h, w) {
+    var i, x, y;
+    for (i = 16; i < 64; i++) {
+      x = w[i - 15]; y = w[i - 2];
+      w[i] = (w[i - 16] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + w[i - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10))) | 0;
+    }
+    var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], j = h[7];
+    for (i = 0; i < 64; i++) {
+      x = (j + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      y = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      j = g; g = f; f = e; e = (d + x) | 0; d = c; c = b; b = a; a = (x + y) | 0;
+    }
+    return [(h[0] + a) | 0, (h[1] + b) | 0, (h[2] + c) | 0, (h[3] + d) | 0, (h[4] + e) | 0, (h[5] + f) | 0, (h[6] + g) | 0, (h[7] + j) | 0];
+  }
+  /* Hash bytes, continuing from a state that has already taken "before" bytes. */
+  function sha256(bytes, start, before) {
+    var len = bytes.length, total = (len + 72) >> 6 << 6, buf = new Uint8Array(total), view = new DataView(buf.buffer), h = start || H0;
+    buf.set(bytes); buf[len] = 128;
+    view.setUint32(total - 4, ((before || 0) + len) * 8);
+    for (var o = 0; o < total; o += 64) {
+      var w = new Array(64);
+      for (var i = 0; i < 16; i++) w[i] = view.getInt32(o + i * 4);
+      h = compress(h, w);
+    }
+    return h;
+  }
+  function wordBytes(h) {
+    var out = new Uint8Array(32), view = new DataView(out.buffer);
+    for (var i = 0; i < 8; i++) view.setInt32(i * 4, h[i]);
+    return out;
+  }
+  function pbkdf2(password, salt, iterations) {
+    if (password.length > 64) password = wordBytes(sha256(password));
+    var ipad = new Uint8Array(64), opad = new Uint8Array(64), i;
+    for (i = 0; i < 64; i++) { ipad[i] = (password[i] || 0) ^ 0x36; opad[i] = (password[i] || 0) ^ 0x5c; }
+    var w1 = new Array(64), w2 = new Array(64), view;
+    view = new DataView(ipad.buffer); for (i = 0; i < 16; i++) w1[i] = view.getInt32(i * 4);
+    view = new DataView(opad.buffer); for (i = 0; i < 16; i++) w2[i] = view.getInt32(i * 4);
+    var inner = compress(H0, w1), outer = compress(H0, w2);
+    var first = new Uint8Array(salt.length + 4); first.set(salt); first[salt.length + 3] = 1;
+    var u = sha256(wordBytes(sha256(first, inner, 64)), outer, 64), t = u.slice();
+    // Every later round hashes exactly 32 bytes, so the padding is fixed.
+    var block = new Array(64);
+    function round(state, words) {
+      for (var k = 0; k < 8; k++) block[k] = words[k];
+      block[8] = 0x80000000 | 0; for (k = 9; k < 15; k++) block[k] = 0; block[15] = 768;
+      return compress(state, block);
+    }
+    for (var n = 1; n < iterations; n++) {
+      u = round(outer, round(inner, u));
+      for (i = 0; i < 8; i++) t[i] ^= u[i];
+    }
+    return wordBytes(t);
   }
   function safeEqual(a, b) {
     a = String(a || ''); b = String(b || '');
