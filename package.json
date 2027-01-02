@@ -4,6 +4,7 @@
   "private": true,
   "description": "Ụlọ AI — Nigerian home assistant",
   "scripts": {
+    "server": "node server/home-server.js",
     "test": "for f in tests/*.test.js; do node \"$f\" || exit 1; done",
     "build:www": "node scripts/build-www.js",
     "android:add": "npm run build:www && cap add android && node scripts/android-permissions.js && capacitor-assets generate --android --assetPath resources --iconBackgroundColor '#050a1c' --splashBackgroundColor '#050a1c'",

@@ -137,6 +137,6 @@ const simpleApp = read('assets/js/simple-app.js');
 ok(simpleApp.includes('handlePersonalCommand(raw)'), 'Ask Ụlọ routes personal commands');
 ok(simpleApp.includes('renderAssistant()'), 'assistant renders on init');
 const sw = read('sw.js');
-ok(sw.includes('personal-assistant.js') && sw.includes('ulo-ai-app-v17'), 'service worker caches assistant, v10');
+ok(sw.includes('personal-assistant.js') && sw.includes('ulo-ai-app-v18'), 'service worker caches assistant, v10');
 
 console.log('personal-assistant.test.js: ' + n + ' checks passed');

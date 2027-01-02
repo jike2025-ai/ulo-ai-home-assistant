@@ -17,8 +17,9 @@ Yoruba, Hausa, Pidgin and Nigerian English.**
 
 > Status: **Phase 1.5 prototype (small-small) — public, collaborators welcome.** The web app runs, every
 > household member picks their own language, and Ụlọ can be taught phrases
-> and (opt-in) learn routines. Devices are **simulated**; real control
-> arrives with the Ụlọ Bridge hardware. We do not claim otherwise.
+> and (opt-in) learn routines. Devices are **simulated** unless you link them
+> through the home server (Shelly and Tasmota so far, not yet tried on real
+> hardware). We do not claim otherwise.
 
 ## Why
 Alexa and Google Home don't understand Igbo, Yoruba, Hausa or Pidgin, and
@@ -30,6 +31,12 @@ each person (with permission) the way a good house help learns the house.
 - **Any phone, today:** open the app link below. On Android tap **Install**; on iPhone tap **Share → Add to Home Screen**. It opens offline.
 - **Android APK:** GitHub → **Actions** → *Test and build Android app* → latest run → download `ulo-ai-android-apk`. This is a debug build for testing, not a Play Store release. Voice input and wake word do not work inside the APK yet.
 - **Selling Ụlọ Plus:** set the price and checkout link in `assets/js/config.js`. Nothing is charged until you do.
+
+## Control real devices without the internet
+Run the Ụlọ home server on a computer or Raspberry Pi in the house
+(`node server/home-server.js`), then pair the app under **Settings → Home
+server**. It switches Shelly and Tasmota devices over your own Wi-Fi. Setup,
+supported devices and limits: [Home server](docs/LOCAL_SERVER.md).
 
 ## Try it
 
@@ -102,6 +109,7 @@ Try: `gbanye ọkụ` • `tan ìmọ́lẹ̀` • `kunna haske` • `put on lig
   recording (docs/LEARNING_AND_PRIVACY.md)
 - Simulated rooms/devices, Naija scenes (NEPA don go/come, generator,
   movie night, good night in every language, welcome home)
+- Home server (`server/`): real local control of linked devices, no cloud
 - Energy panel: NEPA / inverter battery / generator fuel / prepaid balance,
   load-shedding in inverter mode
 - Bond-bridge panel: RF 315/433MHz, IR, Zigbee, Matter/Thread, Wi-Fi, BLE

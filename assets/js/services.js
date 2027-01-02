@@ -69,8 +69,11 @@
   function think() {
     var b = mind(); if (!b || b.authority === 'watch') { suggestions = []; return; }
     var acts = B.decide(b, { now:Date.now(), temp:temp, devices:app.state.devices, power:app.state.power, away:app.state.arm === 'away' });
-    if (b.authority === 'auto') { suggestions = []; acts.forEach(function (a) { perform(a); alertUser(a.why + '. I switched ' + (a.on ? 'on ' : 'off ') + app.deviceName(a.id) + '.'); }); }
-    else {
+    // The temperature is still simulated, so it may not switch real hardware by itself.
+    var auto = b.authority === 'auto' ? acts.filter(function (a) { return !(/^(cool|warm)-/.test(a.key) && window.UloHome && window.UloHome.linked(a.id)); }) : [];
+    auto.forEach(function (a) { perform(a); alertUser(a.why + '. I switched ' + (a.on ? 'on ' : 'off ') + app.deviceName(a.id) + '.'); });
+    acts = acts.filter(function (a) { return auto.indexOf(a) === -1; });
+    {
       var fresh = acts.filter(function (a) { return !suggestions.some(function (x) { return x.key === a.key; }); });
       suggestions = acts;
       fresh.forEach(function (a) { alertUser(a.why + '. Open Ụlọ Brain if you want me to ' + label(a).toLowerCase() + '.'); });
@@ -191,7 +194,7 @@
       b.alerts.forEach(function (a) { a.read = true; }); keep(); badge();
       return card(list ? '<ul class="events">' + list + '</ul>' : '<p class="hint">No messages yet. Forgotten items and reminders show here.</p>') +
         '<h2>Device alerts</h2>' + card(Object.keys(app.state.devices).map(function (id) {
-          return '<div class="srow"><span><strong>' + esc(app.deviceName(id)) + '</strong></span><em class="online">Simulated</em></div>';
+          return '<div class="srow"><span><strong>' + esc(app.deviceName(id)) + '</strong></span><em class="online">' + (window.UloHome && window.UloHome.linked(id) ? 'Home server' : 'Simulated') + '</em></div>';
         }).join(''), 'list');
     }],
     home:['Home management', function () {
@@ -207,7 +210,7 @@
         card(swRow('tone', 'Touch tone', 'A short click when you tap', load('ulo-tone', false)) +
           '<label class="srow"><span><strong>Text size</strong></span><select id="pageTextSize"><option value="1">Normal</option><option value="1.12">Large</option><option value="1.25">Extra large</option></select></label>' +
           row('Language', '', 'data-act="lang"', esc(lang)), 'list') +
-        card(row('Privacy', 'What Ụlọ may remember and see', 'data-page="privacy"') + row('Reset devices', 'Back to the starting state', 'data-act="reset"') + row('About', '', 'data-page="about"'), 'list') +
+        card(row('Home server', 'Control real devices without the internet', 'data-page="server"') + row('Privacy', 'What Ụlọ may remember and see', 'data-page="privacy"') + row('Reset devices', 'Back to the starting state', 'data-act="reset"') + row('About', '', 'data-page="about"'), 'list') +
         (st.signedIn ? '<button type="button" class="signout-btn" data-act="signout">Sign out / switch account</button>' : '');
     }],
     privacy:['Privacy', function () {
@@ -218,7 +221,7 @@
     }],
     help:['Help centre', function () {
       return card('<h2>Talking to Ụlọ</h2><p>“Put on light”, “gbanye ọkụ”, “movie night”, “where is my wallet”, “remind me to lock the gate at 10pm”.</p>' +
-          '<h2>What is simulated</h2><p>Devices, camera recognition, alarm, phone pairing and energy readings. Real control arrives with the Ụlọ Bridge.</p>') +
+          '<h2>What is real and what is simulated</h2><p>Devices you link under Settings, Home server, switch for real. Everything else, including camera recognition, alarm, temperature, phone pairing and energy readings, is still simulated.</p>') +
         card('<a class="ghost-btn" href="mailto:cybertechxengineering@gmail.com?subject=Ulo%20AI%20help">Email Cybertechx</a>');
     }],
     about:['About', function () {
