@@ -692,3 +692,12 @@ body.page-open{overflow:hidden}
 .hub-device strong{display:block;font-size:15px}.hub-device small{color:var(--muted)}
 .hub-device.on{border-color:rgba(255,154,46,.75)}
 .hub-log{margin-top:12px;font-size:13px}
+
+/* Home server page */
+#appShell .hub-state{font-weight:800;margin:0}
+#appShell .hub-state.ok{color:#22c55e}
+#appShell #hubForm label{display:block;margin-top:10px}
+#appShell #hubForm input{width:100%;box-sizing:border-box}
+#appShell #hubForm .primary-btn{margin-top:12px}
+#appShell .hub-row select{max-width:46%;flex:none}
+#appShell #hubAdd{margin-top:12px}

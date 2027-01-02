@@ -443,12 +443,18 @@
       });
     });
   }
-  function toggleDevice(id, force) {
+  /* source: 'physical' = changed at the device itself, 'quiet' = just catching up with it. */
+  function toggleDevice(id, force, source) {
     var before = !!state.devices[id];
+    var next = force !== undefined ? !!force : !before;
+    if (!source && before !== next && window.UloHome && !window.UloHome.allow(id, next)) return before;
     state.devices[id] = force !== undefined ? force : !state.devices[id];
     if (id === 'tv' && state.tv) { state.tv.power = !!state.devices.tv; if (!state.tv.power) state.tv.playing = false; }
     save(); renderDevices(); renderTv();
-    if (before !== !!state.devices[id] && window.UloServices) window.UloServices.changed(id, !!state.devices[id]);
+    if (before !== !!state.devices[id]) {
+      if (source !== 'quiet' && window.UloServices) window.UloServices.changed(id, !!state.devices[id]);
+      if (!source && window.UloHome) window.UloHome.changed(id, !!state.devices[id]);
+    }
     return state.devices[id];
   }
 
@@ -600,7 +606,11 @@
     toggleDeviceSilent('tv', tv.power);
   }
   function toggleDeviceSilent(id, on) {
-    if (state.devices[id] !== on) { state.devices[id] = on; save(); renderDevices(); }
+    if (state.devices[id] !== on) {
+      if (window.UloHome && !window.UloHome.allow(id, on)) return;
+      state.devices[id] = on; save(); renderDevices();
+      if (window.UloHome) window.UloHome.changed(id, on);
+    }
   }
   function runTv(cmd, quiet) {
     if (!R) return '';
